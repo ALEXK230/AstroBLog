@@ -18,15 +18,6 @@
   --on-cobalt-muted: #C7C7FB;
   --invert: var(--ink);         /* superficie invertida: el objeto más pesado */
   --invert-hover: var(--ink-soft);
-  /* Pie de página: a propósito lo contrario de --invert. En vez de
-     contrastar con la página (como el entregable), acompaña el tono
-     del modo contrario —claro en claro, oscuro en oscuro— así que
-     aquí se fija con el valor que --invert/--on-ink tienen en el
-     bloque oscuro de abajo, y viceversa. */
-  --footer-bg: #F1F1EF;
-  --footer-bg-hover: #FFFFFF;
-  --footer-text: #111214;
-  --footer-text-muted: #5C5F66;
 
   /* ---- Forma ---- */
   --r-xs: 4px;   /* código en línea, anillo de foco: por debajo de la escala de componente */
@@ -98,8 +89,4 @@
   --on-ink-muted: #5C5F66;
   --invert: #F1F1EF;
   --invert-hover: #FFFFFF;
-  --footer-bg: #111214;
-  --footer-bg-hover: #232529;
-  --footer-text: #FFFFFF;
-  --footer-text-muted: #9BA0A8;
 }

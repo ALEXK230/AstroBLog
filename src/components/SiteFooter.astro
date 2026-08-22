@@ -61,9 +61,12 @@ const secciones = [
   }
 
   /* El pie deja de ser un campo de tinta a sangre y pasa a ser una
-     tarjeta. En claro toma el blanco más puro de la paleta; en oscuro
-     conserva la superficie invertida que ya tenía, contorneada con el
-     filete para que se lea como tarjeta sobre la página oscura. */
+     tarjeta: la misma superficie --card con filete --hairline que usa
+     cualquier .module del sitio. No hay bloque aparte para oscuro
+     —a propósito—: --card y --hairline ya invierten solos con el
+     tema (tokens.css), así que el pie sale como una tarjeta negra de
+     la paleta con el mismo filete que las demás secciones, sin
+     necesidad de repetir la lógica aquí. */
   .foot__card {
     --foot-bg: var(--card);
     --foot-fg: var(--ink);
@@ -76,12 +79,6 @@ const secciones = [
     background: var(--foot-bg);
     color: var(--foot-fg);
     overflow: hidden;
-  }
-  :global(:root[data-theme='dark']) .foot__card {
-    --foot-bg: var(--invert);
-    --foot-fg: var(--on-ink);
-    --foot-muted: var(--on-ink-muted);
-    --foot-line: color-mix(in srgb, var(--on-ink) 16%, transparent);
   }
 
   .foot__cols {
