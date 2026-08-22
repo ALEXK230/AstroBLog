@@ -1,0 +1,155 @@
+---
+import Logo from './Logo.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+
+/**
+ * El avance solo tiene sentido donde hay algo largo que leer: el detalle
+ * de una entrada. En el índice o en Inicio la página cabe casi en una
+ * pantalla y la barra sería decoración saltando de un lado a otro.
+ */
+const esEntrada = path.startsWith('/entradas/') && path !== '/entradas';
+
+const links = [
+  { href: '/', label: 'Inicio' },
+  { href: '/entradas', label: 'Entradas' },
+  { href: '/nosotros', label: 'Nosotros' },
+];
+---
+
+<header class="nav">
+  <div class="container nav__inner">
+    <a href="/" class="mark" aria-label="DevBox — inicio">
+      <span class="mark__glyph" aria-hidden="true">
+        <Logo size={26} />
+      </span>
+      <span class="mark__word">DevBox</span>
+    </a>
+
+    <nav class="tabs" aria-label="Principal">
+      {
+        links.map((l) => (
+          <a href={l.href} class="tab" aria-current={isActive(l.href) ? 'page' : undefined}>
+            {l.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <ThemeToggle />
+  </div>
+
+  {esEntrada && <span class="nav__avance" aria-hidden="true" />}
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .nav__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--s-6);
+    height: 60px;
+  }
+
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    height: 40px;
+    padding-right: var(--s-1);
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  /* El mismo gesto que ya hace la marca del pie: el sitio tiene un solo
+     tic de marca y la barra no lo tenía. */
+  .mark__glyph {
+    display: flex;
+    transition: transform var(--base) var(--ease);
+  }
+  .mark:hover .mark__glyph { transform: rotate(-8deg); color: var(--cobalt); }
+  .mark__word {
+    font-weight: 700;
+    font-size: 1.0625rem;
+    letter-spacing: -0.02em;
+  }
+
+  .tabs {
+    display: flex;
+    align-items: center;
+    gap: var(--s-1);
+    margin-left: auto;
+  }
+
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 var(--s-3);
+    border-radius: var(--r-pill);
+    font-size: var(--t-small);
+    font-weight: 550;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color var(--fast) var(--ease), background var(--fast) var(--ease);
+  }
+  .tab:hover {
+    color: var(--cobalt);
+    background: color-mix(in srgb, var(--cobalt) 8%, transparent);
+  }
+  .tab[aria-current='page'] {
+    background: var(--cobalt);
+    color: var(--on-cobalt);
+    font-weight: 650;
+  }
+  .tab[aria-current='page']:focus-visible { outline-color: var(--on-cobalt); }
+
+  /* ---- Avance de lectura ----
+     Se apoya en el filete inferior de la barra en vez de añadir una
+     pieza nueva. `scroll(root block)` nombra el scroller raíz de forma
+     explícita, así que no depende de qué ancestro sea contenedor de
+     scroll. En reposo mide cero: sin soporte de línea de tiempo o con
+     movimiento reducido simplemente no aparece, y no se rompe nada. */
+  .nav__avance {
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 100%;
+    height: 2px;
+    background: var(--cobalt);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .nav__avance {
+        /* Lineal a propósito: un avance tiene que mapear el scroll uno a
+           uno, no suavizarlo. */
+        animation: avance linear both;
+        animation-timeline: scroll(root block);
+      }
+    }
+  }
+
+  @keyframes avance {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  @media (max-width: 560px) {
+    .nav__inner { gap: var(--s-3); }
+    .mark__word { display: none; }
+    .tab { padding: 0 var(--s-2); }
+  }
+</style>

@@ -1,0 +1,173 @@
+---
+import site from '../data/site.json';
+import team from '../data/team.json';
+import Logo from './Logo.astro';
+
+const year = new Date().getFullYear();
+const secciones = [
+  { href: '/', label: 'Inicio' },
+  { href: '/entradas', label: 'Entradas' },
+  { href: '/nosotros', label: 'Nosotros' },
+];
+---
+
+<footer class="foot">
+  <div class="container">
+    <div class="foot__card">
+      <div class="foot__cols">
+        <div class="foot__col foot__col--brand">
+          <a class="foot__mark" href="/" aria-label="DevBox — inicio">
+            <span class="foot__glyph" aria-hidden="true"><Logo size={30} /></span>
+            <span class="foot__name">DevBox</span>
+          </a>
+          <p class="foot__slogan">{site.tagline}</p>
+        </div>
+
+        <nav class="foot__col" aria-label="Secciones">
+          <h2 class="foot__h">Secciones</h2>
+          <ul class="foot__list">
+            {
+              secciones.map((l) => (
+                <li><a href={l.href}>{l.label}</a></li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <div class="foot__col">
+          <h2 class="foot__h">Equipo</h2>
+          <ul class="foot__team">
+            {
+              team.map((m) => (
+                <li>
+                  <span class="foot__team-name">{m.name}</span>
+                  <span class="foot__team-role">{m.role}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+
+      <p class="foot__legal">{site.name} · {year}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    margin-top: var(--s-24);
+    margin-bottom: var(--s-16);
+  }
+
+  /* El pie deja de ser un campo de tinta a sangre y pasa a ser una
+     tarjeta. En claro toma el blanco más puro de la paleta; en oscuro
+     conserva la superficie invertida que ya tenía, contorneada con el
+     filete para que se lea como tarjeta sobre la página oscura. */
+  .foot__card {
+    --foot-bg: var(--card);
+    --foot-fg: var(--ink);
+    --foot-muted: var(--muted);
+    --foot-line: var(--hairline);
+
+    padding-inline: var(--s-6);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-lg);
+    background: var(--foot-bg);
+    color: var(--foot-fg);
+    overflow: hidden;
+  }
+  :global(:root[data-theme='dark']) .foot__card {
+    --foot-bg: var(--invert);
+    --foot-fg: var(--on-ink);
+    --foot-muted: var(--on-ink-muted);
+    --foot-line: color-mix(in srgb, var(--on-ink) 16%, transparent);
+  }
+
+  .foot__cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: var(--s-8);
+    align-items: start;
+    padding-block: var(--s-12) var(--s-8);
+    border-bottom: 1px solid var(--foot-line);
+  }
+
+  .foot__mark {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    text-decoration: none;
+    color: var(--foot-fg);
+  }
+  .foot__glyph {
+    display: flex;
+    transition: transform var(--base) var(--ease);
+  }
+  .foot__mark:hover .foot__glyph { transform: rotate(-8deg); }
+  .foot__name {
+    font-weight: 700;
+    font-size: 1.0625rem;
+    letter-spacing: -0.02em;
+  }
+  .foot__slogan {
+    margin-top: var(--s-3);
+    font-size: var(--t-small);
+    line-height: 1.6;
+    color: var(--foot-muted);
+    max-width: 30ch;
+  }
+
+  .foot__h {
+    font-size: var(--t-label);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--foot-muted);
+    margin-bottom: var(--s-3);
+  }
+
+  .foot__list { font-size: var(--t-small); line-height: 1.6; }
+  .foot__list li { padding-block: 5px; }
+  .foot__list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    text-decoration: none;
+    color: var(--foot-fg);
+    transition: color var(--fast) var(--ease);
+  }
+  .foot__list a:hover { color: var(--cobalt); }
+
+  .foot__team {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--s-4);
+    font-size: var(--t-small);
+  }
+  .foot__team li { padding-block: 6px; }
+  .foot__team-name {
+    display: block;
+    font-weight: 550;
+    line-height: 1.4;
+    color: var(--foot-fg);
+  }
+  .foot__team-role {
+    display: block;
+    margin-top: 1px;
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: var(--foot-muted);
+  }
+
+  .foot__legal {
+    padding-block: var(--s-6) var(--s-8);
+    font-size: var(--t-label);
+    color: var(--foot-muted);
+  }
+
+  @media (max-width: 760px) {
+    .foot__cols { grid-template-columns: 1fr; gap: var(--s-6); }
+    .foot__slogan { max-width: none; }
+  }
+</style>

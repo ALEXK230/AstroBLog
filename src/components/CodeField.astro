@@ -1,0 +1,493 @@
+---
+/**
+ * Cajón de cajas de código en el panel cobalto de la portada.
+ *
+ * Las cajas caen al cargar, se apilan unas sobre otras y se pueden
+ * arrastrar; al soltarlas vuelven a caer y el montón se recoloca.
+ *
+ * Cada caja es el módulo del sistema a escala pequeña, de modo que el
+ * bento se reconoce también aquí. Las marcas son código real —llaves,
+ * flecha gorda, terminador, ámbito— en la monoespaciada del sistema. No
+ * hay emoji ni símbolos decorativos haciendo de icono.
+ *
+ * Es decoración: va `aria-hidden`, no hay nada que perder si no se puede
+ * usar, y por eso el estado de reposo tiene que sostenerse solo. Sin
+ * JavaScript o con movimiento reducido, las cajas se maquetan como un
+ * montón asentado al fondo del panel mediante flex, sin física ninguna.
+ * El script solo entra cuando puede animar.
+ *
+ * Las cajas son ortogonales a propósito: una caja girada obligaría a
+ * resolver colisiones por ejes separados en vez de por rectángulos
+ * alineados, mucho más frágil, y el apilado es justamente lo que se
+ * quiere ver.
+ */
+
+type Caja = { t?: string; svg?: 'branch' | 'terminal' | 'box'; g: number };
+
+/** El tamaño hace de peso visual: `</>` manda, el resto acompaña. */
+const cajas: Caja[] = [
+  { t: '</>', g: 34 },
+  { t: '{ }', g: 22 },
+  { t: '=>', g: 20 },
+  { t: '( )', g: 19 },
+  { t: '!==', g: 18 },
+  { t: 'const', g: 17 },
+  { t: '/**/', g: 17 },
+  { svg: 'terminal', g: 19 },
+  { svg: 'branch', g: 19 },
+  { svg: 'box', g: 18 },
+  { t: '[ ]', g: 16 },
+  { t: '&&', g: 15 },
+  { t: '::', g: 15 },
+  { t: '#', g: 15 },
+  { t: ';', g: 15 },
+  { t: '0 1', g: 14 },
+  { t: '||', g: 16 },
+  { t: '??', g: 16 },
+  { t: '===', g: 17 },
+  { t: 'async', g: 16 },
+  { t: '++', g: 15 },
+  { t: '//', g: 15 },
+  { t: 'git', g: 16 },
+  { t: '**', g: 14 },
+  { t: '%', g: 14 },
+  { t: 'await', g: 16 },
+  { t: 'try', g: 16 },
+  { t: 'null', g: 16 },
+  { t: '!=', g: 15 },
+  { t: '>=', g: 15 },
+  { t: '&', g: 14 },
+  { t: '--', g: 14 },
+  { t: '..', g: 14 },
+  { t: '^', g: 14 },
+];
+
+const svgs = {
+  branch:
+    '<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="9" r="2.5"/><path d="M6 8.5v7"/><path d="M18 11.5c0 3-3 4-6 4.5"/>',
+  terminal: '<path d="m4 17 6-5-6-5"/><path d="M12 19h8"/>',
+  box: '<path d="M21 8v8a2 2 0 0 1-1 1.7l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 16V8a2 2 0 0 1 1-1.7l7-4a2 2 0 0 1 2 0l7 4A2 2 0 0 1 21 8Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+};
+---
+
+<div class="field" aria-hidden="true">
+  {
+    cajas.map((it) => (
+      <span class:list={['box', { 'box--svg': !!it.svg }]} style={`--g:${it.g}px`}>
+        {it.svg ? (
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            set:html={svgs[it.svg]}
+          />
+        ) : (
+          it.t
+        )}
+      </span>
+    ))
+  }
+</div>
+
+<script is:inline>
+  /* Corre durante el parseo, antes del primer pintado: el módulo de
+     abajo es diferido y para cuando arranca la maqueta de reposo ya se
+     ha visto. Esa maqueta tiene que existir para el caso sin
+     JavaScript, así que se oculta aquí y la física la revela ya
+     colocada. Si el módulo no llegara a arrancar, el temporizador la
+     devuelve en vez de dejar el cuadro vacío para siempre. */
+  (function () {
+    var f = document.currentScript.previousElementSibling;
+    if (!f || !f.classList.contains('field')) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    f.classList.add('is-armed');
+    setTimeout(function () {
+      if (!f.classList.contains('is-live')) f.classList.remove('is-armed');
+    }, 3000);
+  })();
+</script>
+
+<style>
+  /* Contenedor interior: un filete de 1px separado del borde del panel.
+     No es decoración suelta — es el suelo y las paredes reales del
+     cajón, así que las cajas llenan exactamente lo que se ve. */
+  .field {
+    --gs: 1.22; /* escala global de las cajas */
+    --inset: var(--s-6);
+    position: absolute;
+    inset: var(--inset);
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--on-cobalt) 32%, transparent);
+    border-radius: var(--r-md);
+    /* Ni `overflow: hidden` ni `clip-path` recortan el *pintado* de un
+       descendiente al que el compositor ha promovido por animarle el
+       transform — el hit-testing sí se recortaba, el pintado no, y las
+       cajas se veían caer sobre la página antes de entrar en el panel.
+       `contain: paint` es la garantía explícita de que nada se pinta
+       fuera de la caja. */
+    clip-path: inset(0 round var(--r-md));
+    contain: paint;
+    touch-action: pan-y; /* el arrastre no debe secuestrar el scroll */
+
+    /* Reposo sin script: montón asentado al fondo. */
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-end;
+    justify-content: center;
+    align-items: flex-end;
+    gap: var(--s-2);
+    padding: var(--s-3);
+  }
+
+  /* La caja: el módulo del sistema a escala pequeña, plano, sin sombra. */
+  .box {
+    display: grid;
+    place-items: center;
+    padding: calc(var(--g) * var(--gs) * 0.42) calc(var(--g) * var(--gs) * 0.62);
+    border-radius: var(--r-sm);
+    background: color-mix(in srgb, var(--on-cobalt) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--on-cobalt) 28%, transparent);
+    color: var(--on-cobalt);
+
+    font-family: var(--font-code);
+    font-size: calc(var(--g) * var(--gs));
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    user-select: none;
+    transition:
+      background var(--fast) var(--ease),
+      border-color var(--fast) var(--ease),
+      color var(--fast) var(--ease);
+  }
+
+  .box--svg { padding: calc(var(--g) * var(--gs) * 0.46); }
+  .box--svg svg {
+    inline-size: calc(var(--g) * var(--gs) * 1.15);
+    block-size: calc(var(--g) * var(--gs) * 1.15);
+  }
+
+  /* Armado: las cajas esperan invisibles a que la física las coloque. */
+  .field.is-armed .box { visibility: hidden; }
+  .field.is-live .box { visibility: visible; }
+
+  /* ---- Con física ---- */
+  .field.is-live {
+    display: block;
+    padding: 0;
+  }
+  .field.is-live .box {
+    position: absolute;
+    left: 0;
+    top: 0;
+    cursor: grab;
+    transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+  }
+
+  /* Al pasar por encima o al agarrarla, la caja invierte a blanco sólido
+     con la marca en cobalto: el mismo par que usa el resto del sitio. */
+  .field.is-live .box:hover,
+  .field.is-live .box.is-held {
+    background: var(--on-cobalt);
+    border-color: var(--on-cobalt);
+    color: var(--cobalt);
+  }
+  .field.is-live .box.is-held { cursor: grabbing; }
+
+  @media (max-width: 980px) {
+    .field { --gs: 1.05; --inset: var(--s-4); }
+  }
+  @media (max-width: 640px) {
+    .field { --gs: 0.72; --inset: var(--s-3); }
+  }
+
+  /* Sin movimiento: se queda el montón maquetado, sin física ni caída. */
+  @media (prefers-reduced-motion: reduce) {
+    .field.is-live { display: flex; padding: var(--s-3); }
+    .field.is-live .box { position: static; transform: none; cursor: default; }
+  }
+</style>
+
+<script>
+  const campo = document.querySelector<HTMLElement>('.field');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (campo && !reduce.matches) {
+    const cajas = Array.from(campo.querySelectorAll<HTMLElement>('.box'));
+
+    const G = 2200; // px/s² — gravedad
+    const REBOTE = 0.12; // casi nada: se quiere apilar, no botar
+    const ROCE = 0.86; // roce horizontal al tocar suelo u otra caja
+    const AIRE = 0.995;
+    const DORMIR = 6; // px/s por debajo de los cuales se considera quieta
+    const ITER = 6; // pasadas de resolución por fotograma
+
+    type Cuerpo = {
+      el: HTMLElement;
+      w: number;
+      h: number;
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      espera: number; // s hasta que empieza a caer (escalonado de entrada)
+      sujeta: boolean;
+    };
+
+    let W = 0, H = 0;
+    let origenX = 0, origenY = 0; // esquina interior, ya descontado el filete
+    let cuerpos: Cuerpo[] = [];
+    let corriendo = false;
+    let visible = false;
+    let arrancado = false;
+    let ultimo = 0;
+
+    // Aleatorio en cada carga: el montón nunca cae dos veces igual.
+    const rnd = Math.random;
+
+    const medir = () => {
+      // El campo se ancla con `inset: 0` al ancestro posicionado más
+      // cercano. Si el panel que lo contiene quedara en `static`, ese
+      // ancestro sería el viewport y las cajas caerían por toda la
+      // página en vez de dentro del cuadro. Se asegura aquí en vez de
+      // confiar en que la hoja de estilos llegue intacta.
+      const padre = campo.parentElement;
+      if (padre && getComputedStyle(padre).position === 'static') {
+        padre.style.position = 'relative';
+      }
+      const r = campo.getBoundingClientRect();
+      // Un hijo absoluto se sitúa respecto a la caja de relleno, no al
+      // rectángulo exterior: con el filete de por medio hay que medir
+      // clientWidth/Height o las cajas se pasarían un píxel por lado.
+      W = campo.clientWidth;
+      H = campo.clientHeight;
+      const filete = (r.width - W) / 2;
+      origenX = r.left + filete;
+      origenY = r.top + filete;
+    };
+
+    const preparar = () => {
+      // Se miden con la maqueta de reposo, antes de pasar a absoluto.
+      const tam = cajas.map((c) => {
+        const r = c.getBoundingClientRect();
+        return { w: r.width, h: r.height };
+      });
+      medir();
+      campo.classList.add('is-live');
+
+      cuerpos = cajas.map((el, i) => {
+        const { w, h } = tam[i];
+        return {
+          el,
+          w,
+          h,
+          x: rnd() * Math.max(1, W - w),
+          y: -h - rnd() * H * 0.9,
+          vx: 0,
+          vy: 0,
+          espera: rnd() * 0.85,
+          sujeta: false,
+        };
+      });
+      pintar();
+    };
+
+    const pintar = () => {
+      for (const c of cuerpos) {
+        c.el.style.setProperty('--px', `${c.x.toFixed(1)}px`);
+        c.el.style.setProperty('--py', `${c.y.toFixed(1)}px`);
+      }
+    };
+
+    const limitar = () => {
+      for (const c of cuerpos) {
+        if (c.x < 0) { c.x = 0; if (c.vx < 0) c.vx = -c.vx * REBOTE; }
+        if (c.x + c.w > W) { c.x = W - c.w; if (c.vx > 0) c.vx = -c.vx * REBOTE; }
+        if (c.y + c.h > H) {
+          c.y = H - c.h;
+          if (c.vy > 0) c.vy = -c.vy * REBOTE;
+          c.vx *= ROCE;
+        }
+      }
+    };
+
+    const resolver = () => {
+      for (let it = 0; it < ITER; it++) {
+        // paredes y suelo
+        for (const c of cuerpos) {
+          if (c.x < 0) { c.x = 0; if (c.vx < 0) c.vx = -c.vx * REBOTE; }
+          if (c.x + c.w > W) { c.x = W - c.w; if (c.vx > 0) c.vx = -c.vx * REBOTE; }
+          if (c.y + c.h > H) {
+            c.y = H - c.h;
+            if (c.vy > 0) c.vy = -c.vy * REBOTE;
+            c.vx *= ROCE;
+          }
+        }
+        // caja contra caja: se separan por el eje de menor penetración
+        for (let i = 0; i < cuerpos.length; i++) {
+          for (let j = i + 1; j < cuerpos.length; j++) {
+            const a = cuerpos[i], b = cuerpos[j];
+            const sx = a.x + a.w / 2 - (b.x + b.w / 2);
+            const sy = a.y + a.h / 2 - (b.y + b.h / 2);
+            const px = (a.w + b.w) / 2 - Math.abs(sx);
+            if (px <= 0) continue;
+            const py = (a.h + b.h) / 2 - Math.abs(sy);
+            if (py <= 0) continue;
+
+            // Una caja sujeta no cede: empuja al resto.
+            const pa = a.sujeta ? 0 : b.sujeta ? 1 : 0.5;
+            const pb = 1 - pa;
+
+            if (px < py) {
+              const d = sx < 0 ? -px : px;
+              a.x += d * pa;
+              b.x -= d * pb;
+              if (!a.sujeta) a.vx = -a.vx * REBOTE;
+              if (!b.sujeta) b.vx = -b.vx * REBOTE;
+            } else {
+              const d = sy < 0 ? -py : py;
+              a.y += d * pa;
+              b.y -= d * pb;
+              if (!a.sujeta) { a.vy = sy < 0 ? -Math.abs(a.vy) * REBOTE : a.vy; a.vx *= ROCE; }
+              if (!b.sujeta) { b.vy = sy > 0 ? -Math.abs(b.vy) * REBOTE : b.vy; b.vx *= ROCE; }
+              if (sy < 0 && !a.sujeta) a.vy = Math.min(a.vy, 0);
+              if (sy > 0 && !b.sujeta) b.vy = Math.min(b.vy, 0);
+            }
+          }
+        }
+      }
+      // La separación entre cajas es lo último que las mueve: sin este
+      // recorte final una caja puede quedar medio fuera del cajón.
+      limitar();
+    };
+
+    const paso = (dt: number) => {
+      let despierto = false;
+      for (const c of cuerpos) {
+        if (c.sujeta) { despierto = true; continue; }
+        if (c.espera > 0) { c.espera -= dt; despierto = true; continue; }
+        c.vy += G * dt;
+        c.vx *= AIRE;
+        c.x += c.vx * dt;
+        c.y += c.vy * dt;
+      }
+      resolver();
+      for (const c of cuerpos) {
+        if (c.sujeta || c.espera > 0) continue;
+        if (Math.abs(c.vx) < DORMIR && Math.abs(c.vy) < DORMIR && c.y + c.h >= H - 0.6) {
+          c.vx = 0; c.vy = 0;
+        } else if (Math.abs(c.vx) > 0.5 || Math.abs(c.vy) > 0.5) {
+          despierto = true;
+        }
+      }
+      return despierto;
+    };
+
+    const bucle = (t: number) => {
+      const dt = Math.min(0.032, (t - ultimo) / 1000 || 0.016);
+      ultimo = t;
+      const vivo = paso(dt);
+      pintar();
+      if (vivo && visible) {
+        requestAnimationFrame(bucle);
+      } else {
+        corriendo = false;
+      }
+    };
+
+    const despertar = () => {
+      if (!corriendo && visible && arrancado) {
+        corriendo = true;
+        ultimo = performance.now();
+        requestAnimationFrame(bucle);
+      }
+    };
+
+    // ---- Arrastre ----
+    let sujeta: Cuerpo | null = null;
+    let agarreX = 0, agarreY = 0;
+    let ultX = 0, ultY = 0, ultT = 0;
+
+    campo.addEventListener('pointerdown', (e) => {
+      if (!arrancado) return;
+      const objetivo = (e.target as HTMLElement).closest<HTMLElement>('.box');
+      if (!objetivo) return;
+      const c = cuerpos.find((x) => x.el === objetivo);
+      if (!c) return;
+      sujeta = c;
+      c.sujeta = true;
+      c.el.classList.add('is-held');
+      c.el.setPointerCapture(e.pointerId);
+      agarreX = e.clientX - origenX - c.x;
+      agarreY = e.clientY - origenY - c.y;
+      ultX = e.clientX; ultY = e.clientY; ultT = performance.now();
+      despertar();
+    });
+
+    campo.addEventListener('pointermove', (e) => {
+      if (!sujeta) return;
+      sujeta.x = Math.max(0, Math.min(W - sujeta.w, e.clientX - origenX - agarreX));
+      sujeta.y = Math.max(-sujeta.h, Math.min(H - sujeta.h, e.clientY - origenY - agarreY));
+      const ahora = performance.now();
+      const dt = (ahora - ultT) / 1000;
+      if (dt > 0.004) {
+        sujeta.vx = (e.clientX - ultX) / dt;
+        sujeta.vy = (e.clientY - ultY) / dt;
+        ultX = e.clientX; ultY = e.clientY; ultT = ahora;
+      }
+      despertar();
+    });
+
+    const soltar = () => {
+      if (!sujeta) return;
+      sujeta.sujeta = false;
+      sujeta.el.classList.remove('is-held');
+      // Se limita el impulso para que no salga disparada.
+      sujeta.vx = Math.max(-1400, Math.min(1400, sujeta.vx));
+      sujeta.vy = Math.max(-1400, Math.min(1400, sujeta.vy));
+      sujeta = null;
+      despertar();
+    };
+    campo.addEventListener('pointerup', soltar);
+    campo.addEventListener('pointercancel', soltar);
+
+    // ---- Arranque cuando el panel entra en pantalla ----
+    new IntersectionObserver(
+      ([entrada], obs) => {
+        visible = entrada.isIntersecting;
+        if (visible && !arrancado) {
+          arrancado = true;
+          preparar();
+          obs.unobserve(campo);
+          despertar();
+        }
+      },
+      { threshold: 0.15 }
+    ).observe(campo);
+
+    let reWait: number | undefined;
+    window.addEventListener(
+      'resize',
+      () => {
+        if (!arrancado) return;
+        window.clearTimeout(reWait);
+        reWait = window.setTimeout(() => {
+          medir();
+          for (const c of cuerpos) {
+            const r = c.el.getBoundingClientRect();
+            c.w = r.width;
+            c.h = r.height;
+            c.x = Math.max(0, Math.min(W - c.w, c.x));
+            c.y = Math.min(H - c.h, c.y);
+          }
+          despertar();
+        }, 150);
+      },
+      { passive: true }
+    );
+  }
+</script>

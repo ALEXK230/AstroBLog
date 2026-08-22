@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-21T00:00:00Z",
+  "title": "Design System: DevBox",
+  "extensions": {
+    "colorMeta": {
+      "cobalt": { "role": "primary", "displayName": "Cobalto eléctrico", "canonical": "#1A1AF0", "tonalRamp": ["#08083A", "#0D0D66", "#1212A0", "#1616D6", "#1A1AF0", "#5A5AF5", "#9A9AFA", "#DCDCFE"] },
+      "cobalt-quiet": { "role": "primary", "displayName": "Cobalto sordo (sintaxis)", "canonical": "#3A3FC4", "tonalRamp": ["#0E0F31", "#171A50", "#22267A", "#2E33A0", "#3A3FC4", "#6C70D6", "#A2A5E7", "#DDDEF7"] },
+      "ink": { "role": "neutral", "displayName": "Tinta", "canonical": "#111214", "tonalRamp": ["#000000", "#0A0B0C", "#111214", "#232529", "#3F434A", "#5C5F66", "#9BA0A8", "#DCDCD8"] },
+      "ink-soft": { "role": "neutral", "displayName": "Tinta suave (hover sobre tinta)", "canonical": "#232529", "tonalRamp": ["#0A0B0C", "#111214", "#1A1C1F", "#232529", "#33363B", "#4A4E55", "#7C8189", "#C9CCD1"] },
+      "paper": { "role": "neutral", "displayName": "Papel gris", "canonical": "#F1F1EF", "tonalRamp": ["#26261F", "#3D3D37", "#5A5A53", "#818179", "#A8A8A1", "#CFCFC9", "#F1F1EF", "#FAFAF8"] },
+      "card": { "role": "neutral", "displayName": "Blanco de tarjeta", "canonical": "#FFFFFF", "tonalRamp": ["#2B2B2B", "#454545", "#666666", "#8C8C8C", "#B3B3B3", "#D9D9D9", "#F2F2F2", "#FFFFFF"] },
+      "muted": { "role": "neutral", "displayName": "Gris de apoyo", "canonical": "#5C5F66", "tonalRamp": ["#131417", "#222427", "#33363B", "#474A51", "#5C5F66", "#868A91", "#B2B5BA", "#DEDFE2"] },
+      "muted-deep": { "role": "neutral", "displayName": "Gris profundo", "canonical": "#3F434A", "tonalRamp": ["#0D0E10", "#191B1E", "#26282D", "#32353B", "#3F434A", "#6A6F78", "#9DA1A9", "#D6D8DC"] },
+      "hairline": { "role": "neutral", "displayName": "Filete", "canonical": "#DCDCD8", "tonalRamp": ["#232320", "#3A3A36", "#57574F", "#7B7B72", "#A1A199", "#C4C4BF", "#DCDCD8", "#F1F1EF"] },
+      "on-ink": { "role": "neutral", "displayName": "Blanco sobre tinta", "canonical": "#FFFFFF", "tonalRamp": ["#2B2B2B", "#454545", "#666666", "#8C8C8C", "#B3B3B3", "#D9D9D9", "#F2F2F2", "#FFFFFF"] },
+      "on-ink-muted": { "role": "neutral", "displayName": "Apoyo sobre tinta", "canonical": "#9BA0A8", "tonalRamp": ["#1B1D20", "#2C2F33", "#42464C", "#5C6067", "#7A7F87", "#9BA0A8", "#C3C7CC", "#E7E9EB"] },
+      "on-cobalt": { "role": "neutral", "displayName": "Blanco sobre cobalto", "canonical": "#FFFFFF", "tonalRamp": ["#2B2B2B", "#454545", "#666666", "#8C8C8C", "#B3B3B3", "#D9D9D9", "#F2F2F2", "#FFFFFF"] },
+      "on-cobalt-muted": { "role": "neutral", "displayName": "Apoyo sobre cobalto", "canonical": "#C7C7FB", "tonalRamp": ["#16165A", "#22228C", "#3030C0", "#5252E4", "#8484F2", "#A9A9F7", "#C7C7FB", "#E9E9FE"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display (Archivo 900 / wdth 125%)", "purpose": "Solo identidad: lockup del héroe, palabra en contorno del pie y número del 404. Nunca contenido legible. El token --t-display (tope 6rem) rige el texto display; el lockup de identidad se dimensiona por vista: clamp(3.5rem, 11vw, 8.5rem) en Inicio, clamp(3.5rem, 17vw, 11rem) en el pie, clamp(4rem, 15vw, 9rem) en el 404." },
+      "h1": { "displayName": "H1", "purpose": "Título de página y de entrada, limitado por medida (15-22ch)." },
+      "h2": { "displayName": "H2", "purpose": "Cabecera de sección en prosa y bandas." },
+      "h3": { "displayName": "H3", "purpose": "Título de tarjeta, nombre de integrante, CTA destacado." },
+      "body": { "displayName": "Body", "purpose": "Texto general; la prosa sube a 1.0625rem y se limita a 54ch de Archivo (~70 caracteres reales)." },
+      "small": { "displayName": "Small", "purpose": "Resúmenes, metadatos, navegación y controles." },
+      "label": { "displayName": "Label", "purpose": "Rótulo de columna o bloque en mayúsculas con tracking 0.07em. Rotula agrupaciones; no introduce encabezados." },
+      "code": { "displayName": "Code", "purpose": "Bloques y fragmentos de código, etiquetas técnicas y cifras tabulares." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "--ease", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Única curva del sistema; salida suave para cualquier transición." },
+      { "name": "--fast", "value": "120ms", "purpose": "Cambios de color, fondo y borde: chips, pestañas, enlaces, entregable." },
+      { "name": "--base", "value": "180ms", "purpose": "Desplazamientos y cambios de borde de tarjeta: flecha diagonal, discos de icono, hover de módulo." },
+      { "name": "reduced-motion", "value": "animation-duration/transition-duration: 0.01ms !important; scroll-behavior: auto", "purpose": "prefers-reduced-motion anula todo el movimiento y el desplazamiento suave." }
+    ],
+    "breakpoints": [
+      { "name": "nav-compact", "value": "560px" },
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "980px" },
+      { "name": "container", "value": "1240px" }
+    ],
+    "layout": {
+      "container": "1240px",
+      "gutter": "24px",
+      "navHeight": "60px",
+      "stickyRailTop": "calc(60px + var(--s-6))",
+      "grids": {
+        "hero": "5fr 7fr",
+        "band": "7fr 5fr",
+        "index": "repeat(3, 1fr) → repeat(2, 1fr) @980 → 1fr @640",
+        "detail": "minmax(0, 1fr) 340px → minmax(0, 1fr) @980"
+      }
+    },
+    "syntaxHighlight": {
+      "name": "devbox",
+      "type": "light",
+      "note": "Tema Shiki propio derivado de la misma paleta; no se importa un tema genérico porque el código es contenido evaluable.",
+      "background": "#F1F1EF",
+      "foreground": "#111214",
+      "scopes": {
+        "comment": { "foreground": "#676D76", "fontStyle": "italic" },
+        "keyword": { "foreground": "#1A1AF0", "fontStyle": "bold" },
+        "string": { "foreground": "#3A3FC4" },
+        "constant": { "foreground": "#3F434A" },
+        "function": { "foreground": "#111214", "fontStyle": "bold" },
+        "tag-type-class": { "foreground": "#1A1AF0" },
+        "attribute-name": { "foreground": "#3A3FC4" },
+        "punctuation": { "foreground": "#5C5F66" },
+        "variable": { "foreground": "#111214" }
+      }
+    },
+    "browserSurfaces": {
+      "selection": "background var(--cobalt) / color var(--on-cobalt)",
+      "caretColor": "var(--cobalt)",
+      "accentColor": "var(--cobalt)",
+      "scrollbar": "pulgar var(--hairline) con borde de 3px en var(--paper), radio pill, 12px; hover var(--muted)",
+      "focusRing": "outline: 2px solid var(--cobalt); outline-offset: 3px; border-radius: 3px (invertido a var(--on-ink) dentro de .on-dark y .on-cobalt)",
+      "linkUnderline": "text-decoration-color var(--hairline); text-underline-offset 0.18em; thickness 1px"
+    }
+  },
+  "components": [
+    {
+      "name": "Entregable",
+      "kind": "custom",
+      "refersTo": "deliverable",
+      "description": "Componente firma: el acceso al archivo es el objeto más oscuro y pesado del módulo.",
+      "html": "<a class=\"ds-deliverable\" href=\"#\" download><span class=\"ds-deliverable__text\"><span class=\"ds-deliverable__label\">Informe de inventario</span><span class=\"ds-deliverable__meta\">PDF · 1.2 MB</span></span><span class=\"ds-deliverable__icon\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12\"/><path d=\"m7 11 5 5 5-5\"/><path d=\"M4 20h16\"/></svg></span></a>",
+      "css": ".ds-deliverable { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; border-radius: var(--r-sm, 8px); background: var(--ink, #111214); color: var(--on-ink, #fff); text-decoration: none; font-family: var(--font-ui, 'Archivo Variable', system-ui, sans-serif); transition: background 120ms cubic-bezier(0.22,1,0.36,1); } .ds-deliverable:hover { background: var(--ink-soft, #232529); } .ds-deliverable:focus-visible { outline: 2px solid #fff; outline-offset: 3px; } .ds-deliverable__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .ds-deliverable__label { font-size: 0.8125rem; font-weight: 650; line-height: 1.3; } .ds-deliverable__meta { font-size: 0.75rem; font-weight: 500; color: var(--on-ink-muted, #9BA0A8); font-variant-numeric: tabular-nums; } .ds-deliverable__icon { display: grid; place-items: center; inline-size: 34px; block-size: 34px; flex-shrink: 0; border-radius: 999px; background: color-mix(in srgb, #fff 12%, transparent); transition: background 120ms cubic-bezier(0.22,1,0.36,1); } .ds-deliverable:hover .ds-deliverable__icon { background: var(--cobalt, #1A1AF0); }"
+    },
+    {
+      "name": "Entregable vacío",
+      "kind": "custom",
+      "refersTo": "deliverable-empty",
+      "description": "Estado vacío diseñado para entradas sin archivo adjunto: mismo rectángulo, borde punteado, texto escrito.",
+      "html": "<p class=\"ds-deliverable-empty\"><span class=\"ds-deliverable-empty__label\">Sin archivo adjunto</span><span class=\"ds-deliverable-empty__meta\">El trabajo se consulta en esta página</span></p>",
+      "css": ".ds-deliverable-empty { display: flex; flex-direction: column; gap: 2px; padding: 16px; border-radius: var(--r-sm, 8px); background: transparent; border: 1px dashed var(--hairline, #DCDCD8); color: var(--muted, #5C5F66); font-family: var(--font-ui, 'Archivo Variable', system-ui, sans-serif); } .ds-deliverable-empty__label { font-size: 0.8125rem; font-weight: 650; line-height: 1.3; } .ds-deliverable-empty__meta { font-size: 0.75rem; font-weight: 500; }"
+    },
+    {
+      "name": "Tarjeta de entrada",
+      "kind": "card",
+      "refersTo": "module",
+      "description": "Módulo del índice: fecha tabular, píldora de tipo, título clicable en toda la tarjeta, ficha y entregable al pie.",
+      "html": "<article class=\"ds-card\"><header class=\"ds-card__head\"><time class=\"ds-card__badge\">12 mar 2026</time><span class=\"ds-pill ds-pill--tipo\">Taller</span></header><h3 class=\"ds-card__title\"><a href=\"#\">Normalización de bases de datos<span class=\"ds-card__arrow\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 17 17 7\"/><path d=\"M8 7h9v9\"/></svg></span></a></h3><p class=\"ds-card__summary\">Del formulario sin normalizar a tercera forma normal, con el modelo entidad-relación resultante.</p><dl class=\"ds-card__meta\"><dt>Materia</dt><dd>Bases de Datos</dd><dt>Autoría</dt><dd>A. Rivas · L. Poma</dd></dl></article>",
+      "css": ".ds-card { position: relative; display: flex; flex-direction: column; padding: 16px; background: var(--card, #fff); border: 1px solid var(--hairline, #DCDCD8); border-radius: var(--r-md, 14px); font-family: var(--font-ui, 'Archivo Variable', system-ui, sans-serif); color: var(--ink, #111214); transition: border-color 180ms cubic-bezier(0.22,1,0.36,1); } .ds-card:hover { border-color: var(--muted, #5C5F66); } .ds-card:focus-within { border-color: var(--cobalt, #1A1AF0); } .ds-card__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; } .ds-card__badge { font-size: 0.75rem; font-weight: 600; color: var(--muted, #5C5F66); font-variant-numeric: tabular-nums; } .ds-card__title { font-size: 1.0625rem; font-weight: 650; line-height: 1.32; letter-spacing: -0.01em; margin: 0 0 8px; } .ds-card__title a { color: inherit; text-decoration: none; } .ds-card__title a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; } .ds-card__arrow { display: inline-block; vertical-align: -3px; margin-left: 2px; color: var(--muted, #5C5F66); transition: transform 180ms cubic-bezier(0.22,1,0.36,1), color 180ms cubic-bezier(0.22,1,0.36,1); } .ds-card:hover .ds-card__arrow { transform: translate(2px, -2px); color: var(--cobalt, #1A1AF0); } .ds-card__summary { font-size: 0.8125rem; line-height: 1.55; color: var(--muted, #5C5F66); margin: 0; } .ds-card__meta { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 16px 0 0; padding-top: 16px; border-top: 1px solid var(--hairline, #DCDCD8); font-size: 0.75rem; } .ds-card__meta dt { color: var(--muted, #5C5F66); font-weight: 500; } .ds-card__meta dd { margin: 0; font-weight: 600; }"
+    },
+    {
+      "name": "Píldora de clasificación",
+      "kind": "chip",
+      "refersTo": "pill",
+      "description": "Etiqueta de tipo o de tecnología. Clasifica; nunca es un botón de acción.",
+      "html": "<span class=\"ds-pill ds-pill--tipo\">Proyecto</span> <span class=\"ds-pill ds-pill--tech\">#astro</span>",
+      "css": ".ds-pill { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--hairline, #DCDCD8); background: transparent; color: var(--muted, #5C5F66); font-family: var(--font-ui, 'Archivo Variable', system-ui, sans-serif); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.005em; white-space: nowrap; text-decoration: none; } .ds-pill--tipo { border-color: var(--ink, #111214); color: var(--ink, #111214); font-weight: 650; } .ds-pill--tech { font-family: var(--font-code, 'JetBrains Mono Variable', ui-monospace, monospace); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0; } a.ds-pill { transition: color 120ms cubic-bezier(0.22,1,0.36,1), border-color 120ms cubic-bezier(0.22,1,0.36,1); } a.ds-pill:hover { color: var(--ink, #111214); border-color: var(--muted, #5C5F66); }"
+    },
+    {
+      "name": "Chip de filtro",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Control de filtrado del índice con su conteo. Estado activo = campo cobalto pleno.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"false\">Todo <span class=\"ds-chip__n\">24</span></button> <button class=\"ds-chip\" aria-pressed=\"true\">Taller <span class=\"ds-chip__n\">7</span></button>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--hairline, #DCDCD8); background: var(--card, #fff); font-family: var(--font-ui, 'Archivo Variable', system-ui, sans-serif); font-size: 0.8125rem; font-weight: 600; color: var(--muted, #5C5F66); cursor: pointer; transition: color 120ms cubic-bezier(0.22,1,0.36,1), border-color 120ms cubic-bezier(0.22,1,0.36,1), background 120ms cubic-bezier(0.22,1,0.36,1); } .ds-chip:hover { color: var(--ink, #111214); border-color: var(--muted, #5C5F66); } .ds-chip:focus-visible { outline: 2px solid var(--cobalt, #1A1AF0); outline-offset: 3px; } .ds-chip__n { font-size: 0.75rem; font-weight: 600; color: var(--muted, #5C5F66); font-variant-numeric: tabular-nums; } .ds-chip[aria-pressed='true'] { background: var(--cobalt, #1A1AF0); border-color: var(--cobalt, #1A1AF0); color: var(--on-cobalt, #fff); } .ds-chip[aria-pressed='true'] .ds-chip__n { color: var(--on-cobalt-muted, #C7C7FB); }"
+    },
+    {
+      "name": "Campo de búsqueda",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Búsqueda del índice: píldora de 36px con lupa a la izquierda.",
+      "html": "<span class=\"ds-field\"><span class=\"ds-field__icon\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg></span><input class=\"ds-input\" type=\"search\" placeholder=\"Buscar por título, materia o autor\"></span>",
+      "css": ".ds-field { position: relative; display: inline-flex; } .ds-field__icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted, #5C5F66); pointer-events: none; } .ds-input { height: 36px; inline-size: 288px; padding: 0 16px 0 36px; border-radius: 999px; border: 1px solid var(--hairline, #DCDCD8); background: var(--card, #fff); font-family: var(--font-ui, 'Archivo Variable', system-ui, sans-serif); font-size: 0.8125rem; font-weight: 500; color: var(--ink, #111214); transition: border-color 120ms cubic-bezier(0.22,1,0.36,1); } .ds-input::placeholder { color: var(--muted, #5C5F66); } .ds-input:hover { border-color: var(--muted, #5C5F66); } .ds-input:focus-visible { outline: 2px solid var(--cobalt, #1A1AF0); outline-offset: 3px; }"
+    },
+    {
+      "name": "Botón sólido",
+      "kind": "button",
+      "refersTo": "btn",
+      "description": "Único botón sólido del sistema (salida del estado sin resultados). Tinta que vira a cobalto en hover; no es una píldora.",
+      "html": "<button class=\"ds-btn\">Limpiar filtros</button>",
+      "css": ".ds-btn { height: 40px; padding: 0 24px; border: 0; border-radius: var(--r-sm, 8px); background: var(--ink, #111214); color: var(--on-ink, #fff); font-family: var(--font-ui, 'Archivo Variable', system-ui, sans-serif); font-size: 0.8125rem; font-weight: 650; cursor: pointer; transition: background 120ms cubic-bezier(0.22,1,0.36,1); } .ds-btn:hover { background: var(--cobalt, #1A1AF0); } .ds-btn:focus-visible { outline: 2px solid var(--cobalt, #1A1AF0); outline-offset: 3px; }"
+    },
+    {
+      "name": "Navegación adhesiva",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Barra de 60px con marca, pestañas píldora y contador de entradas.",
+      "html": "<header class=\"ds-nav\"><a class=\"ds-mark\" href=\"#\"><svg viewBox=\"0 0 32 32\" width=\"28\" height=\"28\" fill=\"none\"><rect width=\"32\" height=\"32\" rx=\"8\" fill=\"#111214\"/><path d=\"M10 9.5h5.5a6.5 6.5 0 0 1 0 13H10z\" stroke=\"#fff\" stroke-width=\"3\"/></svg><span class=\"ds-mark__word\">DevBox</span></a><nav class=\"ds-tabs\"><a class=\"ds-tab\" href=\"#\">Inicio</a><a class=\"ds-tab\" href=\"#\" aria-current=\"page\">Entradas</a><a class=\"ds-tab\" href=\"#\">Nosotros</a></nav></header>",
+      "css": ".ds-nav { display: flex; align-items: center; gap: 24px; height: 60px; padding: 0 24px; background: color-mix(in srgb, var(--paper, #F1F1EF) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--hairline, #DCDCD8); font-family: var(--font-ui, 'Archivo Variable', system-ui, sans-serif); } .ds-mark { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink, #111214); } .ds-mark__word { font-weight: 700; font-size: 1.0625rem; letter-spacing: -0.02em; } .ds-tabs { display: flex; align-items: center; gap: 4px; margin-left: auto; } .ds-tab { display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 999px; font-size: 0.8125rem; font-weight: 550; color: var(--muted, #5C5F66); text-decoration: none; transition: color 120ms cubic-bezier(0.22,1,0.36,1), background 120ms cubic-bezier(0.22,1,0.36,1); } .ds-tab:hover { color: var(--ink, #111214); background: color-mix(in srgb, var(--ink, #111214) 6%, transparent); } .ds-tab:focus-visible { outline: 2px solid var(--cobalt, #1A1AF0); outline-offset: 3px; } .ds-tab[aria-current='page'] { color: var(--ink, #111214); font-weight: 650; background: var(--card, #fff); outline: 1px solid var(--hairline, #DCDCD8); outline-offset: -1px; }"
+    },
+    {
+      "name": "Panel cobalto",
+      "kind": "card",
+      "refersTo": "module-cobalt",
+      "description": "El campo único de cobalto de cada vista: héroe de Inicio, cabecera de Entradas y de detalle, módulo de Visión, 404.",
+      "html": "<section class=\"ds-panel\"><h1 class=\"ds-panel__h\">Entradas</h1><p class=\"ds-panel__lead\">Todo lo publicado por el grupo: deberes, talleres y proyectos, con su entregable descargable.</p><p class=\"ds-panel__total\"><span>24</span> entradas publicadas</p></section>",
+      "css": ".ds-panel { display: grid; gap: 16px; padding: 48px 32px; background: var(--cobalt, #1A1AF0); border: 1px solid var(--cobalt, #1A1AF0); border-radius: var(--r-lg, 20px); color: var(--on-cobalt, #fff); font-family: var(--font-ui, 'Archivo Variable', system-ui, sans-serif); } .ds-panel__h { margin: 0; max-width: 18ch; font-size: clamp(1.875rem, 4vw, 2.75rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.022em; text-wrap: balance; } .ds-panel__lead { margin: 0; max-width: 62ch; color: var(--on-cobalt-muted, #C7C7FB); line-height: 1.55; } .ds-panel__total { margin: 0; padding-top: 16px; border-top: 1px solid color-mix(in srgb, #fff 30%, transparent); font-size: 0.8125rem; font-weight: 600; } .ds-panel__total span { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; margin-right: 8px; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Avatar",
+      "kind": "custom",
+      "refersTo": "avatar",
+      "description": "Cuadrado redondeado de tinta con iniciales como capa base; la foto propia se pinta encima en escala de grises.",
+      "html": "<span class=\"ds-avatar\" style=\"--avatar-size:72px\"><span class=\"ds-avatar__initials\">AR</span></span>",
+      "css": ".ds-avatar { position: relative; display: grid; place-items: center; inline-size: var(--avatar-size, 72px); block-size: var(--avatar-size, 72px); border-radius: var(--r-md, 14px); overflow: hidden; background: var(--ink, #111214); color: var(--on-ink, #fff); font-family: var(--font-ui, 'Archivo Variable', system-ui, sans-serif); } .ds-avatar img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; filter: grayscale(1) contrast(1.06); } .ds-avatar__initials { font-weight: 700; font-size: calc(var(--avatar-size, 72px) * 0.34); letter-spacing: -0.02em; line-height: 1; user-select: none; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "El tablero de entregas",
+    "overview": "DevBox es un archivo de trabajo académico que se lee como un tablero, no como un feed. Cada entrada es un módulo con bordes propios: tipo, autoría, fecha, materia y entregable viven dentro del mismo rectángulo, de modo que el profesor evalúa una entrada sin desplazarse a buscar su contexto. Lo que el sistema rechaza es la lista cronológica de blog —título, extracto, \"leer más\"— que obliga a abrir cada entrada para saber si era la que buscaba.\n\nEl mundo es una base neutra fría —papel gris, tinta casi negra, blanco de tarjeta— atravesada por un único azul cobalto saturado que aparece una vez por vista, en campo grande. La cuadrícula organiza; el peso tonal jerarquiza. La página es plana: no existe una sola sombra en el código, y la profundidad se construye con capa tonal, filete de 1px y densidad de color. El movimiento es funcional y corto (120–180 ms): confirma un estado, nunca presenta la página.\n\nLa firma del sistema es el bloque de entregable: dentro de una tarjeta clara, el acceso al archivo es un rectángulo de tinta, el objeto más oscuro y pesado del módulo. Ese contraste se repite en el índice, en el detalle y en la tarjeta compacta, y tiene su propio estado vacío escrito (\"Sin archivo adjunto\") para las entradas que no adjuntan nada.",
+    "keyCharacteristics": [
+      "Neutro frío + un solo cobalto en superficie grande, nunca espolvoreado.",
+      "Plano por decisión: cero sombras, cero cristal decorativo.",
+      "Una superfamilia (Archivo Variable) en dos posiciones de eje; JetBrains Mono solo por función.",
+      "Módulo de una sola profundidad: la región agrupa, la tarjeta es hoja.",
+      "El entregable es siempre el objeto más pesado de su módulo.",
+      "El tipo de trabajo se escribe, no se colorea."
+    ],
+    "rules": [
+      { "name": "La Regla del Campo Único", "body": "El cobalto aparece una sola vez por vista y siempre como superficie grande, más los estados funcionales (filtro activo, foco, selección). Tres cosas azules en pantalla equivalen a ninguna destacada.", "section": "colors" },
+      { "name": "La Regla del Apoyo Teñido", "body": "Sobre tinta se usa on-ink-muted; sobre cobalto, on-cobalt-muted. muted es exclusivo de superficies claras.", "section": "colors" },
+      { "name": "La Regla del Tipo Escrito", "body": "Deber, Taller y Proyecto se distinguen por etiqueta escrita, jamás por color. Tres colores de categoría convertirían el acento único en una paleta y se romperían con la cuarta categoría.", "section": "colors" },
+      { "name": "La Regla de la Letra Muda", "body": "La cara display no toca nunca contenido que deba leerse. Sus únicas tres apariciones son la palabra del pie, el número del 404 y el lockup del héroe; en el pie va incluso aria-hidden y en contorno.", "section": "typography" },
+      { "name": "La Regla de los Dos Techos", "body": "El texto display comparte el token --t-display (clamp(2.75rem, 9vw, 6rem)). El lockup de identidad no está sujeto a ese techo y se dimensiona por vista: clamp(3.5rem, 11vw, 8.5rem) en el héroe de Inicio, clamp(3.5rem, 17vw, 11rem) en el pie, clamp(4rem, 15vw, 9rem) en el 404. Limitar el lockup a 6rem habría entregado una versión tímida del mundo fijado por la referencia; la escala edge-to-edge es el gesto, y solo es admisible porque ese texto no transporta información.", "section": "typography" },
+      { "name": "La Regla de la Cifra Alineada", "body": "font-variant-numeric: tabular-nums (.tabular) en toda fecha, conteo o cifra que pueda aparecer en columna.", "section": "typography" },
+      { "name": "La Regla de la Monoespaciada Ganada", "body": "La mono se usa por función —código, ruta, etiqueta técnica— y nunca como disfraz de \"técnico\".", "section": "typography" },
+      { "name": "La Regla Sin Sombra", "body": "Prohibidas las sombras difusas, las sombras duras sin desenfoque, los halos de color y el cristal esmerilado decorativo. El único backdrop-filter del sistema es el de la barra adhesiva y existe por legibilidad.", "section": "elevation" },
+      { "name": "La Regla del Objeto Más Pesado", "body": "En cualquier módulo que contenga un entregable, ese entregable es el elemento más oscuro. Prueba: si el profesor no encuentra la descarga en un segundo, el módulo falló.", "section": "elevation" },
+      { "name": "La Regla de una Sola Profundidad", "body": "Una región agrupa; una tarjeta es la hoja. Módulos dentro de módulos están prohibidos: si algo parece pedirlo, la región exterior pierde fondo y borde y se convierte en agrupación.", "section": "shapes" },
+      { "name": "La Regla de la Píldora Clasificatoria", "body": "La forma píldora está reservada a clasificar y filtrar (etiquetas, chips, pestañas, búsqueda). Un botón de acción no es una píldora: el botón sólido usa --r-sm.", "section": "shapes" },
+      { "name": "La Regla del Trazo Único", "body": "Ningún emoji ni glifo Unicode sustituye a un icono, y ningún icono entra con otro grosor que 1.75 sobre rejilla de 24.", "section": "shapes" }
+    ],
+    "dos": [
+      "Do hacer que el entregable sea el objeto más oscuro y pesado de su módulo, con su estado vacío escrito cuando no hay archivo.",
+      "Do usar el cobalto en un único campo grande por vista, más los estados funcionales de filtro activo, foco y selección.",
+      "Do distinguir el tipo de trabajo por etiqueta escrita.",
+      "Do tematizar lo que el navegador pinta por defecto: selección, caret, accent-color, barra de desplazamiento, anillo de foco (2px cobalto, offset 3px) y desplazamiento del subrayado (0.18em).",
+      "Do mover solo para confirmar estado, con --fast (120ms) para color y borde y --base (180ms) para desplazamiento, siempre con --ease; y respetar prefers-reduced-motion.",
+      "Do cerrar cada tarjeta con un solo destino tabulable, expandiendo el enlace del título con ::after { inset: 0 }.",
+      "Do diseñar el vacío y el sin-resultados como piezas (rectángulo punteado, disco de icono, texto y salida).",
+      "Do marcar visiblemente el contenido de ejemplo con la banderola punteada mientras no lleguen los datos reales."
+    ],
+    "donts": [
+      "Don't poner la cara display en nada que deba leerse: es identidad, no información.",
+      "Don't añadir sombras de ningún tipo. La planitud es el sistema.",
+      "Don't repartir el cobalto en varios elementos pequeños de la misma vista.",
+      "Don't anidar módulos dentro de módulos.",
+      "Don't usar un kicker o antetítulo encima de un encabezado: el encabezado se sostiene solo. (La cabecera de detalle de entrada incumple esto hoy; es un defecto que arrastra el build, no una regla del sistema.)",
+      "Don't convertir la píldora en un botón de acción ni el botón sólido en píldora.",
+      "Don't codificar categorías con color, ni numerar secciones (01 / 02 / 03) salvo que el orden sea información necesaria.",
+      "Don't animar el índice al cargar: sesenta tarjetas entrando son una barrera a la evaluación.",
+      "Don't obtener la distorsión con transform: scaleX() ni con font-stretch sobre una fuente estática; se usa el eje real de Archivo Variable.",
+      "Don't usar texto con degradado, una fuente del sistema como voz de identidad, iconos de emoji o imágenes de stock genéricas."
+    ]
+  }
+}

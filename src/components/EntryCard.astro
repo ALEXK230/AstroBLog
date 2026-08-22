@@ -1,0 +1,174 @@
+---
+import Tag from './Tag.astro';
+import Deliverable from './Deliverable.astro';
+import Icon from './Icon.astro';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'entradas'>;
+}
+const { entry } = Astro.props;
+const d = entry.data;
+
+const fecha = d.fecha.toLocaleDateString('es-EC', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+});
+const iso = d.fecha.toISOString().slice(0, 10);
+const autores = d.autores.join(' · ');
+---
+
+<article
+  class="card module"
+  data-tipo={d.tipo}
+  data-materia={d.materia}
+  data-buscar={`${d.titulo} ${d.materia} ${autores} ${d.tecnologias.join(' ')}`.toLowerCase()}
+>
+  <header class="card__head">
+    <time class="badge tabular" datetime={iso}>{fecha}</time>
+    <Tag variant="tipo">{d.tipo}</Tag>
+  </header>
+
+  <div class="card__body">
+    <h3 class="card__title">
+      <a href={`/entradas/${entry.id}/`}>
+        {d.titulo}
+        <span class="card__arrow" aria-hidden="true"><Icon name="arrow-up-right" size={16} /></span>
+      </a>
+    </h3>
+    <p class="card__summary">{d.resumen}</p>
+  </div>
+
+  <dl class="card__meta">
+    <dt>Materia</dt>
+    <dd>{d.materia}</dd>
+    <dt>Autoría</dt>
+    <dd>{autores}</dd>
+  </dl>
+
+  {
+    d.tecnologias.length > 0 && (
+      <ul class="card__tech">
+        {d.tecnologias.slice(0, 4).map((t) => (
+          <li>
+            <Tag variant="tech">#{t}</Tag>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  <div class="card__foot">
+    <Deliverable entregable={d.entregable} compact />
+  </div>
+
+  {d.placeholder && <p class="card__flag">Contenido de ejemplo</p>}
+</article>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--s-4);
+    position: relative;
+    transition: border-color var(--base) var(--ease);
+  }
+  .card:hover { border-color: var(--muted); }
+  .card:focus-within { border-color: var(--cobalt); }
+
+  .card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    margin-bottom: var(--s-4);
+  }
+
+  .badge {
+    font-size: var(--t-label);
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.01em;
+  }
+
+  .card__title {
+    font-size: 1.0625rem;
+    line-height: 1.32;
+    margin-bottom: var(--s-2);
+  }
+  .card__title a {
+    text-decoration: none;
+    display: inline;
+  }
+  /* El enlace cubre la tarjeta sin envolverla: la accesibilidad
+     mantiene un solo destino tabulable por tarjeta. */
+  .card__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .card__arrow {
+    display: inline-block;
+    vertical-align: -3px;
+    margin-left: 2px;
+    color: var(--muted);
+    transition: transform var(--base) var(--ease), color var(--base) var(--ease);
+  }
+  .card:hover .card__arrow { transform: translate(2px, -2px); color: var(--cobalt); }
+
+  .card__summary {
+    font-size: var(--t-small);
+    line-height: 1.55;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card__meta {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px var(--s-3);
+    margin-top: var(--s-4);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--hairline);
+    font-size: var(--t-label);
+  }
+  .card__meta dt { color: var(--muted); font-weight: 500; }
+  .card__meta dd { font-weight: 600; }
+
+  .card__tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1);
+    margin-top: var(--s-3);
+  }
+
+  .card__foot {
+    margin-top: auto;
+    padding-top: var(--s-4);
+    position: relative;
+    z-index: 1;
+  }
+
+  .card__flag {
+    position: absolute;
+    top: 0;
+    right: var(--s-4);
+    transform: translateY(-50%);
+    padding: 2px var(--s-2);
+    border-radius: var(--r-pill);
+    background: var(--paper);
+    border: 1px dashed var(--hairline);
+    font-size: var(--t-label);
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .card[hidden] { display: none; }
+</style>

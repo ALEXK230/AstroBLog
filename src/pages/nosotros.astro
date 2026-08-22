@@ -1,0 +1,395 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Avatar from '../components/Avatar.astro';
+import Icon from '../components/Icon.astro';
+import site from '../data/site.json';
+import team from '../data/team.json';
+
+/** Derivado del contenido real: no puede quedarse desfasado. */
+const entradas = await getCollection('entradas');
+
+const fechas = entradas.map((e) => e.data.fecha.valueOf()).sort((a, b) => a - b);
+const mes = (t: number) =>
+  new Date(t).toLocaleDateString('es-EC', { month: 'short' }).replace('.', '');
+const anio = (t: number) => new Date(t).getFullYear();
+/** "abr – jul 2026", o con ambos años cuando el trabajo cruza de curso. */
+const periodo = fechas.length
+  ? anio(fechas[0]) === anio(fechas.at(-1)!)
+    ? `${mes(fechas[0])} – ${mes(fechas.at(-1)!)} ${anio(fechas[0])}`
+    : `${mes(fechas[0])} ${anio(fechas[0])} – ${mes(fechas.at(-1)!)} ${anio(fechas.at(-1)!)}`
+  : null;
+
+/**
+ * Parte una declaración en tres para poder destacar la frase que carga
+ * su peso, sin duplicar un texto que PRODUCT.md fija como literal. Si la
+ * frase no aparece, devuelve el texto intacto.
+ */
+const destacar = (texto: string, frase: string): [string, string, string] => {
+  const i = texto.indexOf(frase);
+  return i < 0 ? [texto, '', ''] : [texto.slice(0, i), frase, texto.slice(i + frase.length)];
+};
+const mision = destacar(site.mission, site.missionEmphasis);
+const vision = destacar(site.vision, site.visionEmphasis);
+---
+
+<Base
+  title="Nosotros"
+  description="El equipo detrás de DevBox: seis integrantes con roles definidos, más la misión y la visión que orientan su trabajo."
+>
+  <div class="container">
+    <header class="intro">
+      <div class="intro__main">
+        <h1>Seis estudiantes trabajando como un equipo de desarrollo.</h1>
+        <p class="intro__lead">
+          Cada integrante de DevBox sostiene un rol concreto —gestión, requisitos y calidad, diseño,
+          frontend, backend y base de datos— y ese reparto es el que se refleja en cada entrega
+          publicada en este sitio.
+        </p>
+      </div>
+
+      <!-- Ficha del archivo: el recuento derivado en forma de dt/dd, la
+           misma ficha que cierra cada entrada. Nombres y roles no se
+           repiten aquí —esos viven solo en la sección de Integrantes—;
+           esto resume la bitácora en cifras que salen del contenido real. -->
+      <aside class="ficha module" aria-label="El archivo">
+        <h2 class="ficha__h">El archivo</h2>
+        <dl class="ficha__dl">
+          <div class="ficha__row">
+            <dt>Entradas</dt>
+            <dd>
+              <a href="/entradas" class="ficha__n tabular">{String(entradas.length).padStart(2, '0')}</a>
+            </dd>
+          </div>
+          <div class="ficha__row">
+            <dt>Integrantes</dt>
+            <dd class="ficha__v tabular">{String(team.length).padStart(2, '0')}</dd>
+          </div>
+          {
+            periodo && (
+              <div class="ficha__row">
+                <dt>Periodo</dt>
+                <dd class="ficha__v tabular">{periodo}</dd>
+              </div>
+            )
+          }
+        </dl>
+      </aside>
+    </header>
+
+    <!-- ============ Misión y visión ============ -->
+    <section class="creed" aria-labelledby="creed-title">
+      <h2 id="creed-title" class="visually-hidden">Misión y visión</h2>
+
+      <article class="creed__card creed__card--mision module module--lg">
+        <h3 class="creed__h">Misión</h3>
+        <p class="creed__text">{mision[0]}<b>{mision[1]}</b>{mision[2]}</p>
+      </article>
+
+      <!-- El campo cobalto es uno solo y se pasa de un panel al otro
+           según dónde esté el puntero: misión y visión son pares, no
+           una principal y una secundaria. -->
+      <article class="creed__card creed__card--vision module module--lg">
+        <h3 class="creed__h">Visión</h3>
+        <p class="creed__text">{vision[0]}<b>{vision[1]}</b>{vision[2]}</p>
+      </article>
+    </section>
+
+    <!-- ============ Integrantes ============ -->
+    <section class="section" aria-labelledby="equipo-title">
+      <div class="section__head">
+        <h2 id="equipo-title">Integrantes</h2>
+        <p class="section__count tabular">{String(team.length).padStart(2, '0')}</p>
+      </div>
+
+      <ul class="team">
+        {
+          team.map((m) => (
+            <li class="member">
+              <Avatar name={m.name} image={m.image} size={56} />
+              <div class="member__text">
+                <h3 class="member__name">{m.name}</h3>
+                <p class="member__role">{m.role}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+
+      <p class="pending">
+        Las fotografías del equipo están pendientes de subir. Mientras tanto cada integrante se
+        identifica con sus iniciales.
+      </p>
+    </section>
+
+    <!-- ============ Cierre ============ -->
+    <section class="closing module">
+      <div>
+        <h2>El trabajo está en las entradas</h2>
+        <p>
+          Los deberes, talleres y proyectos que produce este equipo se publican con su autoría, su
+          fecha y su entregable descargable.
+        </p>
+      </div>
+      <a href="/entradas" class="closing__cta">
+        Ver las entradas
+        <span class="closing__icon" aria-hidden="true"><Icon name="arrow-right" size={18} /></span>
+      </a>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    gap: var(--s-6);
+    align-items: stretch;
+    padding-top: var(--s-16);
+  }
+  .intro__main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .intro h1 { max-width: 20ch; }
+  .intro__lead {
+    margin-top: var(--s-4);
+    color: var(--muted);
+    line-height: 1.6;
+    text-wrap: pretty;
+    max-width: 52ch;
+  }
+
+  /* ---- Ficha del archivo ----
+     El recuento derivado (entradas, integrantes, periodo) vive aquí como
+     ficha dt/dd. No repite nombres ni roles: esos solo están en
+     Integrantes. */
+  .ficha {
+    display: flex;
+    flex-direction: column;
+    padding: var(--s-6);
+    min-width: 0;
+  }
+  .ficha__h {
+    font-size: var(--t-label);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    margin-bottom: var(--s-4);
+  }
+  .ficha__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-block: var(--s-3);
+    border-top: 1px solid var(--hairline);
+  }
+  .ficha__row:first-child { border-top: 0; }
+  .ficha__row dt {
+    font-size: var(--t-small);
+    font-weight: 550;
+    color: var(--muted);
+  }
+  .ficha__row dd {
+    font-size: var(--t-small);
+    font-weight: 650;
+    color: var(--ink);
+  }
+  .ficha__n {
+    font-weight: 700;
+    text-decoration: none;
+    transition: color var(--fast) var(--ease);
+  }
+  .ficha__n:hover { color: var(--cobalt); }
+
+  /* ---- Misión y visión ----
+     El par comparte un único campo cobalto que se pasa de un panel al
+     otro con el puntero. Sigue habiendo exactamente un cobalto en la
+     vista en todo momento, y en reposo —táctil, teclado, movimiento
+     reducido— manda la visión, como antes. */
+  .creed {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--s-4);
+    margin-top: var(--s-12);
+  }
+
+  .creed__card {
+    --panel: var(--invert);
+    --tinta: var(--on-ink);
+    --tinta-tenue: var(--on-ink-muted);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-6);
+    padding: var(--s-8);
+
+    background: var(--panel);
+    border-color: var(--panel);
+    color: var(--tinta);
+    transition: background var(--base) var(--ease), border-color var(--base) var(--ease),
+      color var(--base) var(--ease);
+  }
+
+  .creed__card--vision {
+    --panel: var(--cobalt);
+    --tinta: var(--on-cobalt);
+    --tinta-tenue: var(--on-cobalt-muted);
+  }
+
+  /* Al apuntar a la misión, el cobalto se muda a ella y la visión pasa
+     a tinta. Un solo campo, nunca dos. */
+  .creed:has(.creed__card--mision:hover) .creed__card--mision {
+    --panel: var(--cobalt);
+    --tinta: var(--on-cobalt);
+    --tinta-tenue: var(--on-cobalt-muted);
+  }
+  .creed:has(.creed__card--mision:hover) .creed__card--vision {
+    --panel: var(--invert);
+    --tinta: var(--on-ink);
+    --tinta-tenue: var(--on-ink-muted);
+  }
+
+  .creed__h {
+    font-size: var(--t-label);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--tinta-tenue);
+    transition: color var(--base) var(--ease);
+  }
+
+  /* La declaración se lee en tono tenue y la frase que la sostiene va a
+     plena intensidad: dos frases densas se vuelven escaneables sin
+     tocar una sola palabra. */
+  .creed__text {
+    font-size: var(--t-h2);
+    line-height: 1.4;
+    letter-spacing: -0.017em;
+    font-weight: 500;
+    text-wrap: pretty;
+    color: var(--tinta-tenue);
+    transition: color var(--base) var(--ease);
+  }
+  .creed__text b {
+    color: var(--tinta);
+    font-weight: 700;
+    transition: color var(--base) var(--ease);
+  }
+
+  /* ---- Integrantes ---- */
+  .section { padding-top: var(--s-16); }
+  .section__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-6);
+    padding-bottom: var(--s-4);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .section__count {
+    font-size: var(--t-small);
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  /* Lista densa, no seis tarjetas iguales de retrato + nombre + cargo:
+     ese andamio es el contenedor perezoso y aquí no aporta nada que la
+     lista no diga en un tercio del espacio. */
+  .team {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--s-8);
+    border-top: 1px solid var(--hairline);
+  }
+  .member {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    padding: var(--s-4) 0;
+    min-width: 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .member__text { min-width: 0; }
+
+  .member__name {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+  .member__role {
+    margin-top: 2px;
+    font-size: var(--t-small);
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .pending {
+    margin-top: var(--s-6);
+    font-size: var(--t-small);
+    color: var(--muted);
+    max-width: 56ch;
+  }
+
+  /* ---- Cierre ---- */
+  .closing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-6);
+    margin-top: var(--s-16);
+    padding: var(--s-8);
+  }
+  .closing p {
+    margin-top: var(--s-2);
+    color: var(--muted);
+    font-size: var(--t-small);
+    max-width: 54ch;
+    line-height: 1.6;
+  }
+  .closing__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    font-size: 1.0625rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .closing__icon {
+    display: grid;
+    place-items: center;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--invert);
+    transition: background var(--base) var(--ease), color var(--base) var(--ease),
+      transform var(--base) var(--ease);
+  }
+  .closing__cta:hover .closing__icon {
+    background: var(--invert);
+    color: var(--on-ink);
+    transform: translateX(3px);
+  }
+
+  @media (max-width: 980px) {
+    .intro { grid-template-columns: 1fr; }
+    .team { grid-template-columns: repeat(2, 1fr); }
+    .creed { grid-template-columns: 1fr; }
+    .creed__card { padding: var(--s-6); gap: var(--s-4); }
+    .intro { padding-top: var(--s-12); }
+  }
+
+  @media (max-width: 640px) {
+    .team { grid-template-columns: 1fr; }
+    .section { padding-top: var(--s-12); }
+    .closing { padding: var(--s-6); }
+  }
+</style>

@@ -1,0 +1,85 @@
+---
+import site from '../data/site.json';
+
+/**
+ * Cinco de los seis integrantes comparten el mismo archivo genérico.
+ * Repetir esa foto en cinco personas distintas sería una afirmación
+ * falsa, así que el avatar degrada a iniciales sobre tinta y solo
+ * muestra la imagen cuando es propia de esa persona.
+ *
+ * Las iniciales son siempre la capa base y la foto se pinta encima:
+ * si el archivo no existe todavía, se retira y quedan las iniciales,
+ * nunca el icono de imagen rota del navegador.
+ */
+interface Props {
+  name: string;
+  image?: string;
+  size?: number;
+  class?: string;
+}
+const { name, image, size = 72, class: className = '' } = Astro.props;
+
+const hasOwnPhoto = Boolean(image) && image !== site.placeholderImage;
+
+const initials = name
+  .split(/\s+/)
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((w) => w[0]?.toUpperCase() ?? '')
+  .join('');
+---
+
+<span class:list={['avatar', className]} style={`--avatar-size:${size}px`}>
+  <span class="avatar__initials" aria-hidden="true">{initials}</span>
+  {
+    hasOwnPhoto && (
+      <img
+        src={image}
+        alt={`Retrato de ${name}`}
+        width={size}
+        height={size}
+        loading="eager"
+        decoding="async"
+        onerror="this.remove()"
+      />
+    )
+  }
+</span>
+
+<style>
+  .avatar {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: var(--avatar-size);
+    block-size: var(--avatar-size);
+    flex: 0 0 var(--avatar-size);
+    border-radius: var(--r-md);
+    overflow: hidden;
+    background: var(--invert);
+    color: var(--on-ink);
+  }
+
+  .avatar img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.06);
+  }
+  /* Solo se activa con la elección explícita del botón: el claro es
+     el punto de partida incondicional. Ver el comentario en
+     tokens.css. */
+  :global(:root[data-theme='dark']) .avatar img {
+    filter: grayscale(1) contrast(1.06) brightness(0.85);
+  }
+
+  .avatar__initials {
+    font-weight: 700;
+    font-size: calc(var(--avatar-size) * 0.34);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    user-select: none;
+  }
+</style>

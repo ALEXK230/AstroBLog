@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Base title="Página no encontrada" description="La dirección solicitada no existe en DevBox.">
+  <div class="container wrap">
+    <div class="module module--lg module--cobalt on-cobalt panel">
+      <p class="code display" aria-hidden="true">404</p>
+      <div>
+        <h1>Esa dirección no existe</h1>
+        <p class="lead">
+          El enlace puede estar mal escrito, o la entrada pudo haberse renombrado. El índice completo
+          sigue disponible.
+        </p>
+        <a href="/entradas" class="cta">
+          Ir a las entradas
+          <span class="cta__icon" aria-hidden="true"><Icon name="arrow-right" size={18} /></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .wrap { padding-top: var(--s-16); }
+  .panel {
+    display: grid;
+    gap: var(--s-8);
+    padding: var(--s-12) var(--s-8);
+  }
+  .code { font-size: var(--t-wordmark); line-height: 0.8; }
+  h1 { max-width: 16ch; }
+  .lead {
+    margin-top: var(--s-3);
+    max-width: 52ch;
+    color: var(--on-cobalt-muted);
+    line-height: 1.55;
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+    font-size: 1.0625rem;
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .cta__icon {
+    display: grid;
+    place-items: center;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--on-cobalt);
+    transition: background var(--base) var(--ease), color var(--base) var(--ease),
+      transform var(--base) var(--ease);
+  }
+  .cta:hover .cta__icon {
+    background: var(--on-cobalt);
+    color: var(--cobalt);
+    transform: translateX(3px);
+  }
+  @media (max-width: 640px) {
+    .panel { padding: var(--s-8) var(--s-6); }
+  }
+</style>

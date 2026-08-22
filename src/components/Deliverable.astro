@@ -1,0 +1,100 @@
+---
+import Icon from './Icon.astro';
+
+/**
+ * La firma del sistema: el entregable es el objeto más oscuro y
+ * pesado del módulo. Si el profesor no lo encuentra en un segundo,
+ * el módulo falló. Ver DESIGN.md → Overview.
+ */
+interface Props {
+  entregable?: { etiqueta: string; url: string; formato?: string };
+  compact?: boolean;
+}
+const { entregable, compact = false } = Astro.props;
+---
+
+{
+  entregable ? (
+    <a
+      class:list={['deliverable', 'on-dark', { 'deliverable--compact': compact }]}
+      href={entregable.url}
+      download
+    >
+      <span class="deliverable__text">
+        <span class="deliverable__label">{entregable.etiqueta}</span>
+        {entregable.formato && <span class="deliverable__meta">{entregable.formato}</span>}
+      </span>
+      <span class="deliverable__icon" aria-hidden="true">
+        <Icon name="download" size={compact ? 16 : 18} />
+      </span>
+    </a>
+  ) : (
+    <p class:list={['deliverable', 'deliverable--empty', { 'deliverable--compact': compact }]}>
+      <span class="deliverable__text">
+        <span class="deliverable__label">Sin archivo adjunto</span>
+        <span class="deliverable__meta">El trabajo se consulta en esta página</span>
+      </span>
+    </p>
+  )
+}
+
+<style>
+  .deliverable {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding: var(--s-4);
+    border-radius: var(--r-sm);
+    background: var(--invert);
+    color: var(--on-ink);
+    text-decoration: none;
+    transition: background var(--fast) var(--ease);
+  }
+
+  a.deliverable:hover { background: var(--invert-hover); }
+
+  .deliverable--compact { padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4); }
+
+  .deliverable__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .deliverable__label {
+    font-size: var(--t-small);
+    font-weight: 650;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .deliverable__meta {
+    font-size: var(--t-label);
+    font-weight: 500;
+    color: var(--on-ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .deliverable__icon {
+    display: grid;
+    place-items: center;
+    inline-size: 34px;
+    block-size: 34px;
+    flex-shrink: 0;
+    border-radius: var(--r-pill);
+    background: color-mix(in srgb, var(--on-ink) 12%, transparent);
+    transition: background var(--fast) var(--ease);
+  }
+  a.deliverable:hover .deliverable__icon { background: var(--cobalt); }
+
+  .deliverable--empty {
+    background: transparent;
+    border: 1px dashed var(--hairline);
+    color: var(--muted);
+  }
+  .deliverable--empty .deliverable__meta { color: var(--muted); }
+</style>

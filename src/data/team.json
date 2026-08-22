@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1786979272999,
+    "name": "Steveen Paredes",
+    "role": "Project Manager",
+    "bio": "estudiante",
+    "image": "/images/images.jpg"
+  },
+  {
+    "id": 1786978750503,
+    "name": "Kevin Peñafiel",
+    "role": "Analista de Requisitos y QA",
+    "bio": "estudiante",
+    "image": "/images/kvn02.jpg"
+  },
+  {
+    "id": 1786979375059,
+    "name": "Erick Agilar",
+    "role": "Diseñador UX/UI",
+    "bio": "estudiante",
+    "image": "/images/images.jpg"
+  },
+  {
+    "id": 1786979191996,
+    "name": "Adrian Romero",
+    "role": "Desarrollador Frontend",
+    "bio": "estudiante",
+    "image": "/images/images.jpg"
+  },
+  {
+    "id": 1786979306529,
+    "name": "Steeven Toala",
+    "role": "Desarrollador Backend",
+    "bio": "estudiante",
+    "image": "/images/images.jpg"
+  },
+  {
+    "id": 1786979415257,
+    "name": "Gabriel Llerena",
+    "role": "Arquitecto DB",
+    "bio": "estudiante",
+    "image": "/images/images.jpg"
+  }
+]

@@ -1,0 +1,83 @@
+---
+import '@fontsource-variable/archivo/standard.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '../styles/global.css';
+
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import site from '../data/site.json';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = site.description } = Astro.props;
+const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <!--
+      Resuelve el tema antes del primer pintado: sin esto, una elección
+      previa en localStorage se vería un instante en claro y saltaría.
+      El claro es el punto de partida incondicional del sitio —no sigue
+      al sistema operativo—; solo el botón de ThemeToggle lo cambia, y
+      esa elección es la única que este script respeta. `data-theme` es
+      lo único que el CSS de tokens.css necesita para decidir la
+      paleta; `data-js` revela el botón solo cuando hay JavaScript
+      para alternarlo.
+    -->
+    <script is:inline>
+      (function () {
+        var raiz = document.documentElement;
+        var guardado = null;
+        try {
+          guardado = localStorage.getItem('devbox-tema');
+        } catch (e) {}
+        var oscuro = guardado === 'dark';
+        raiz.dataset.theme = oscuro ? 'dark' : 'light';
+        raiz.dataset.js = 'on';
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', oscuro ? '#0E0F11' : '#1A1AF0');
+      })();
+    </script>
+    <meta name="theme-color" content="#1A1AF0" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <!--
+      THESIS: Un archivo académico que se lee como tablero. Rechaza la lista
+      cronológica de blog con extracto y "leer más".
+      OWN-WORLD: Papel gris, tarjeta blanca, tinta casi negra y un único cobalto
+      #1A1AF0 en campo grande. Plano, sin sombras: capa tonal, filete de 1px y
+      peso de color. Archivo variable moviéndose en dos ejes; las píldoras
+      clasifican y filtran; la tinta marca siempre el entregable.
+      STORY: El profesor entiende qué es cada entrega antes de abrirla, cree que
+      el equipo trabaja con orden, y descarga el entregable.
+      FIRST VIEWPORT: Navegación adhesiva; bento asimétrico con columna de
+      etiquetas y flecha diagonal a la izquierda, panel cobalto a la derecha con
+      DEVBOX apilado en tres líneas. El acceso a las entradas va bajo el bento.
+      FORM: mundo fijado por la referencia gráfica del usuario; sin torneo de
+      conceptos y sin seed key.
+      FINISH: unreviewed and undocumented is unfinished; this build ends with the
+      finish review, the verdict, DESIGN.md, and every shipping raster carrying
+      its provenance
+    -->
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <SiteNav />
+    <main id="main">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>

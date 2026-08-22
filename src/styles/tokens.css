@@ -1,0 +1,105 @@
+/* DevBox — tokens. Fuente normativa: DESIGN.md */
+
+:root {
+  /* ---- Color ---- */
+  --cobalt: #1A1AF0;
+  --cobalt-deep: #1414C4;      /* estado pressed, derivado */
+  --cobalt-quiet: #3A3FC4;     /* cobalto desaturado para código */
+  --ink: #111214;
+  --ink-soft: #232529;         /* hover sobre tinta */
+  --paper: #F1F1EF;
+  --card: #FFFFFF;
+  --muted: #5C5F66;
+  --muted-deep: #3F434A;
+  --hairline: #DCDCD8;
+  --on-ink: #FFFFFF;
+  --on-ink-muted: #9BA0A8;
+  --on-cobalt: #FFFFFF;
+  --on-cobalt-muted: #C7C7FB;
+  --invert: var(--ink);         /* superficie invertida: el objeto más pesado */
+  --invert-hover: var(--ink-soft);
+  /* Pie de página: a propósito lo contrario de --invert. En vez de
+     contrastar con la página (como el entregable), acompaña el tono
+     del modo contrario —claro en claro, oscuro en oscuro— así que
+     aquí se fija con el valor que --invert/--on-ink tienen en el
+     bloque oscuro de abajo, y viceversa. */
+  --footer-bg: #F1F1EF;
+  --footer-bg-hover: #FFFFFF;
+  --footer-text: #111214;
+  --footer-text-muted: #5C5F66;
+
+  /* ---- Forma ---- */
+  --r-xs: 4px;   /* código en línea, anillo de foco: por debajo de la escala de componente */
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-pill: 999px;
+
+  /* ---- Ritmo (base 4) ---- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-12: 48px;
+  --s-16: 64px;
+  --s-24: 96px;
+
+  /* ---- Tipografía ---- */
+  --font-ui: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Archivo Variable', system-ui, sans-serif;
+  --font-code: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', monospace;
+
+  --t-display: clamp(2.75rem, 9vw, 6rem);
+  --t-wordmark: clamp(3.5rem, 11vw, 8.5rem);  /* lockup de identidad, no texto */
+  --t-h1: clamp(2rem, 4.5vw, 3rem);
+  --t-h2: clamp(1.5rem, 2.6vw, 1.875rem);
+  --t-h3: 1.0625rem;
+  --t-body: 1rem;
+  --t-small: 0.8125rem;
+  --t-label: 0.75rem;
+
+  /* ---- Layout ---- */
+  --container: 1440px;
+  --gutter: 24px;
+
+  /* ---- Movimiento ---- */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fast: 120ms;
+  --base: 180ms;
+}
+
+/* ---- Modo oscuro ----
+   El claro es el punto de partida incondicional del sitio: no hay
+   bloque por `prefers-color-scheme` porque Base.astro nunca consulta
+   al sistema operativo. Este bloque solo se activa cuando el botón de
+   ThemeToggle escribe `data-theme="dark"` sobre <html>, y esa elección
+   es la única puerta al oscuro.
+
+   El cobalto no se apaga: es la marca y ya funciona sobre fondo
+   oscuro. `--ink`/`--paper`/`--card` invierten de valor porque son
+   los papeles de texto y de superficie de la página. `--invert`
+   (ver arriba) es el papel aparte para el panel más pesado del
+   sistema —pie, entregable— y aquí se define con su propio valor en
+   vez de heredar de `--ink`, porque ese panel tiene que seguir siendo
+   claro sobre una página que ahora es oscura. */
+:root[data-theme='dark'] {
+  --cobalt-deep: #3A3AFF;
+  --cobalt-quiet: #8E92FF;
+  --ink: #ECEDEF;
+  --ink-soft: #D6D8DC;
+  --paper: #0E0F11;
+  --card: #17191C;
+  --muted: #9BA0A8;
+  --muted-deep: #C2C6CC;
+  --hairline: #2A2D32;
+  --on-ink: #111214;
+  --on-ink-muted: #5C5F66;
+  --invert: #F1F1EF;
+  --invert-hover: #FFFFFF;
+  --footer-bg: #111214;
+  --footer-bg-hover: #232529;
+  --footer-text: #FFFFFF;
+  --footer-text-muted: #9BA0A8;
+}

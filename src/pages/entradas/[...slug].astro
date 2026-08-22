@@ -1,0 +1,319 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Tag from '../../components/Tag.astro';
+import Deliverable from '../../components/Deliverable.astro';
+import Icon from '../../components/Icon.astro';
+
+export async function getStaticPaths() {
+  const entradas = (await getCollection('entradas')).sort(
+    (a, b) => b.data.fecha.valueOf() - a.data.fecha.valueOf()
+  );
+
+  return entradas.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      anterior: entradas[i + 1] ?? null,
+      siguiente: entradas[i - 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'entradas'>;
+  anterior: CollectionEntry<'entradas'> | null;
+  siguiente: CollectionEntry<'entradas'> | null;
+}
+
+const { entry, anterior, siguiente } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+
+const fechaLarga = d.fecha.toLocaleDateString('es-EC', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+const iso = d.fecha.toISOString().slice(0, 10);
+---
+
+<Base title={d.titulo} description={d.resumen}>
+  <div class="container">
+    <nav class="crumbs" aria-label="Ruta">
+      <a href="/entradas">Entradas</a>
+      <span aria-hidden="true">/</span>
+      <span class="crumbs__now">{d.tipo}</span>
+    </nav>
+
+    <!-- Único campo cobalto de esta vista -->
+    <header class="head module module--lg module--cobalt on-cobalt">
+      <h1>{d.titulo}</h1>
+      <p class="head__lead">{d.resumen}</p>
+    </header>
+
+    {
+      d.placeholder && (
+        <p class="flag">
+          <Icon name="file" size={16} />
+          <span>
+            <strong>Entrada de ejemplo.</strong> Este contenido es un marcador de posición hasta
+            que se cargue el trabajo real del equipo.
+          </span>
+        </p>
+      )
+    }
+
+    <div class="layout">
+      <article class="prose">
+        <Content />
+      </article>
+
+      <aside class="rail" aria-label="Datos de la entrega">
+        <div class="rail__inner">
+          <div class="module rail__card">
+            <h2 class="rail__h">Entregable</h2>
+            <Deliverable entregable={d.entregable} />
+
+            {
+              (d.repo || d.demo) && (
+                <ul class="links">
+                  {d.repo && (
+                    <li>
+                      <a href={d.repo} rel="noopener noreferrer" target="_blank">
+                        <Icon name="github" size={16} />
+                        <span>Repositorio</span>
+                        <Icon name="arrow-up-right" size={14} />
+                      </a>
+                    </li>
+                  )}
+                  {d.demo && (
+                    <li>
+                      <a href={d.demo} rel="noopener noreferrer" target="_blank">
+                        <Icon name="external" size={16} />
+                        <span>Demo en vivo</span>
+                        <Icon name="arrow-up-right" size={14} />
+                      </a>
+                    </li>
+                  )}
+                </ul>
+              )
+            }
+          </div>
+
+          <div class="module rail__card">
+            <h2 class="rail__h">Ficha</h2>
+            <dl class="ficha">
+              <dt>Tipo</dt>
+              <dd>{d.tipo}</dd>
+              <dt>Materia</dt>
+              <dd>{d.materia}</dd>
+              <dt>Fecha</dt>
+              <dd><time datetime={iso} class="tabular">{fechaLarga}</time></dd>
+              <dt>Autoría</dt>
+              <dd>
+                <ul class="autores">
+                  {d.autores.map((a) => <li>{a}</li>)}
+                </ul>
+              </dd>
+            </dl>
+
+            {
+              d.tecnologias.length > 0 && (
+                <ul class="techs">
+                  {d.tecnologias.map((t) => (
+                    <li>
+                      <Tag variant="tech">#{t}</Tag>
+                    </li>
+                  ))}
+                </ul>
+              )
+            }
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <nav class="pager" aria-label="Otras entradas">
+      {
+        anterior ? (
+          <a href={`/entradas/${anterior.id}/`} class="pager__link module">
+            <span class="pager__dir">
+              <Icon name="arrow-right" size={14} class="flip" /> Anterior
+            </span>
+            <span class="pager__title">{anterior.data.titulo}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        siguiente && (
+          <a href={`/entradas/${siguiente.id}/`} class="pager__link pager__link--next module">
+            <span class="pager__dir">
+              Siguiente <Icon name="arrow-right" size={14} />
+            </span>
+            <span class="pager__title">{siguiente.data.titulo}</span>
+          </a>
+        )
+      }
+    </nav>
+  </div>
+</Base>
+
+<style>
+  .crumbs {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    padding: var(--s-6) 0 var(--s-4);
+    font-size: var(--t-small);
+    font-weight: 550;
+    color: var(--muted);
+  }
+  .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    text-decoration: none;
+    transition: color var(--fast) var(--ease);
+  }
+  .crumbs a:hover { color: var(--cobalt); }
+  .crumbs__now { color: var(--ink); }
+
+  .head {
+    padding: var(--s-12) var(--s-8);
+    display: grid;
+    gap: var(--s-4);
+  }
+  .head h1 { max-width: 22ch; }
+  .head__lead {
+    max-width: 64ch;
+    color: var(--on-cobalt-muted);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .flag {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-3);
+    margin-top: var(--s-4);
+    padding: var(--s-3) var(--s-4);
+    border: 1px dashed var(--hairline);
+    border-radius: var(--r-sm);
+    background: var(--card);
+    font-size: var(--t-small);
+    color: var(--muted);
+  }
+  .flag :global(svg) { flex-shrink: 0; margin-top: 2px; }
+  .flag strong { color: var(--ink); font-weight: 650; }
+
+  /* ---- Dos columnas: lo evaluable no exige desplazamiento ---- */
+  /* La columna de contenido se acota para que el canal hasta la barra
+     lateral no se coma un tercio del ancho: la prosa mantiene su medida
+     de lectura y el código llena los 760px. */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 760px) 340px;
+    justify-content: space-between;
+    gap: var(--s-8);
+    align-items: start;
+    padding-top: var(--s-12);
+  }
+
+  .rail__inner {
+    position: sticky;
+    top: calc(60px + var(--s-6));
+    display: grid;
+    gap: var(--s-4);
+  }
+  .rail__card { padding: var(--s-4); }
+  .rail__h {
+    font-size: var(--t-label);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    margin-bottom: var(--s-3);
+  }
+
+  .links { margin-top: var(--s-3); display: grid; gap: var(--s-1); }
+  .links a {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-2) var(--s-3);
+    border-radius: var(--r-sm);
+    font-size: var(--t-small);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+  }
+  .links a span { margin-right: auto; }
+  .links a:hover { background: var(--paper); color: var(--cobalt); }
+
+  .ficha {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: var(--s-3);
+    font-size: var(--t-small);
+  }
+  .ficha dt { color: var(--muted); font-weight: 500; }
+  .ficha dd { font-weight: 600; }
+  .autores { display: grid; gap: 2px; }
+
+  .techs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1);
+    margin-top: var(--s-4);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--hairline);
+  }
+
+  /* ---- Paginación ---- */
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-4);
+    margin-top: var(--s-16);
+  }
+  .pager__link {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-4);
+    text-decoration: none;
+    transition: border-color var(--base) var(--ease);
+  }
+  .pager__link:hover { border-color: var(--muted); }
+  .pager__link--next { text-align: right; }
+  .pager__dir {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--t-label);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+  }
+  .pager__link--next .pager__dir { justify-content: flex-end; }
+  .pager__title { font-size: var(--t-small); font-weight: 650; line-height: 1.4; }
+  .pager :global(.flip) { transform: rotate(180deg); }
+
+  @media (max-width: 980px) {
+    /* minmax(0,1fr) y no 1fr: con min-width:auto un bloque de código
+       largo estira la columna y desborda el viewport. */
+    .layout { grid-template-columns: minmax(0, 1fr); gap: var(--s-8); padding-top: var(--s-8); }
+    .rail__inner { position: static; grid-template-columns: repeat(2, 1fr); }
+    .head { padding: var(--s-8) var(--s-6); }
+  }
+
+  @media (max-width: 640px) {
+    .rail__inner { grid-template-columns: 1fr; }
+    .pager { grid-template-columns: 1fr; }
+    .pager__link--next { text-align: left; }
+    .pager__link--next .pager__dir { justify-content: flex-start; }
+  }
+</style>

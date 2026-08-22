@@ -1,0 +1,289 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import EntryCard from '../components/EntryCard.astro';
+import Icon from '../components/Icon.astro';
+import CodeField from '../components/CodeField.astro';
+
+const todas = (await getCollection('entradas')).sort(
+  (a, b) => b.data.fecha.valueOf() - a.data.fecha.valueOf()
+);
+const recientes = todas.slice(0, 3);
+
+const porTipo = (tipo: string) => todas.filter((e) => e.data.tipo === tipo).length;
+
+/**
+ * Solo los tres tipos confirmados. Las materias salen de entradas de
+ * ejemplo y PRODUCT.md las marca como no inventables: ponerlas en el
+ * primer viewport sin marca las presentaría como hecho.
+ */
+const tipos = [
+  { valor: 'Deber', plural: 'Deberes', n: porTipo('Deber') },
+  { valor: 'Taller', plural: 'Talleres', n: porTipo('Taller') },
+  { valor: 'Proyecto', plural: 'Proyectos', n: porTipo('Proyecto') },
+];
+---
+
+<Base>
+  <!-- ============ Banda bento ============ -->
+  <section class="container hero" aria-labelledby="hero-title">
+    <div class="hero__left">
+      <h1 id="hero-title">Deberes, talleres y proyectos del equipo DevBox.</h1>
+
+      <span class="hero__arrow" aria-hidden="true">
+        <svg viewBox="0 0 100 100" width="76" height="76" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="square">
+          <path d="M22 22 L72 72" />
+          <path d="M72 32 V78 H26" stroke-linejoin="miter" />
+        </svg>
+      </span>
+
+      <ul class="tipos">
+        {
+          tipos.map((t) => (
+            <li>
+              <a href={`/entradas?tipo=${t.valor}`}>
+                <span>{t.plural}</span>
+                <span class="tipos__n tabular">{String(t.n).padStart(2, '0')}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="hero__panel module module--lg module--cobalt on-cobalt">
+      <CodeField />
+    </div>
+  </section>
+
+  <!-- ============ Acceso al índice ============ -->
+  <div class="container seemore">
+    <a href="/entradas" class="seemore__link">
+      Ver las {todas.length} entradas
+      <span class="seemore__icon" aria-hidden="true"><Icon name="arrow-down" size={18} /></span>
+    </a>
+  </div>
+
+  <!-- ============ Recientes ============ -->
+  <section class="container section" aria-labelledby="recientes-title">
+    <div class="section__head">
+      <h2 id="recientes-title">Lo más reciente</h2>
+      <a href="/entradas" class="section__more">
+        Todas las entradas <Icon name="arrow-right" size={15} />
+      </a>
+    </div>
+    <div class="grid">
+      {recientes.map((entry) => <EntryCard entry={entry} />)}
+    </div>
+  </section>
+
+  <!-- ============ Conocer al equipo ============ -->
+  <section class="container section" aria-labelledby="conocer-title">
+    <div class="conocer module">
+      <div>
+        <h2 id="conocer-title">¿Quieres conocer más de nosotros?</h2>
+        <p>
+          Seis integrantes con roles definidos —gestión, requisitos y calidad, diseño, frontend,
+          backend y base de datos— y la misión que orienta el trabajo.
+        </p>
+      </div>
+      <a href="/nosotros" class="conocer__cta">
+        Conocer al equipo
+        <span class="conocer__icon" aria-hidden="true"><Icon name="arrow-right" size={18} /></span>
+      </a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---- Bento asimétrico: el único lugar irregular del sitio ---- */
+  .hero {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: var(--s-6);
+    align-items: stretch;
+    padding-top: var(--s-12);
+  }
+
+  .hero__left {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .hero__left h1 { max-width: 15ch; }
+
+  /* `auto` en vez de una medida fija: empuja la lista al fondo de la
+     columna para que su último filete cuadre con el borde inferior del
+     panel cobalto. Antes sobraban 37px ahí. */
+  .tipos {
+    margin-top: auto;
+    border-top: 1px solid var(--hairline);
+  }
+  .tipos li { border-bottom: 1px solid var(--hairline); }
+  .tipos a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding: var(--s-3) 0;
+    font-size: 1.0625rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    transition: color var(--fast) var(--ease), transform var(--base) var(--ease);
+  }
+  .tipos a:hover { color: var(--cobalt); transform: translateX(var(--s-2)); }
+  .tipos__n {
+    font-size: var(--t-small);
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .tipos a:hover .tipos__n { color: var(--cobalt); }
+
+  .hero__arrow {
+    padding-top: var(--s-8);
+    color: var(--ink);
+    align-self: start;
+  }
+
+  /* El panel no contiene más que el marco: cualquier texto que viviera
+     aquí competía con la imagen. Los conteos están en la columna
+     izquierda, donde son navegación en vez de decoración. */
+  .hero__panel {
+    position: relative;
+    min-height: 460px;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  /* ---- Acceso al índice ---- */
+  .seemore {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--s-6);
+    padding-bottom: var(--s-6);
+  }
+  .seemore__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    font-size: 1.0625rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+  .seemore__icon {
+    display: grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--invert);
+    transition: background var(--base) var(--ease), color var(--base) var(--ease), transform var(--base) var(--ease);
+  }
+  .seemore__link:hover .seemore__icon {
+    background: var(--invert);
+    color: var(--on-ink);
+    transform: translateY(3px);
+  }
+
+  /* ---- Secciones ---- */
+  .section { padding-top: var(--s-16); }
+
+  .section__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-6);
+    padding-bottom: var(--s-4);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .section__more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    gap: var(--s-2);
+    font-size: var(--t-small);
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--fast) var(--ease);
+  }
+  .section__more:hover { color: var(--cobalt); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s-4);
+  }
+
+  /* ---- Conocer al equipo ----
+     Mismo patrón "enlace + disco de flecha" que .closing en
+     nosotros.astro: se duplica en vez de compartirse porque el
+     <style> de esa página no es global y no alcanza a esta.
+
+     La caja vive dentro de la sección `.container` (no es ella misma
+     el contenedor) para que su ancho coincida con el de la rejilla y
+     el héroe de arriba. El respiro lo aporta `.section`. */
+  .conocer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-6);
+    padding: var(--s-8);
+  }
+  .conocer p {
+    margin-top: var(--s-2);
+    color: var(--muted);
+    font-size: var(--t-small);
+    max-width: 54ch;
+    line-height: 1.6;
+  }
+  .conocer__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    font-size: 1.0625rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .conocer__icon {
+    display: grid;
+    place-items: center;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--invert);
+    transition: background var(--base) var(--ease), color var(--base) var(--ease),
+      transform var(--base) var(--ease);
+  }
+  .conocer__cta:hover .conocer__icon {
+    background: var(--invert);
+    color: var(--on-ink);
+    transform: translateX(3px);
+  }
+
+  /* ---- Adaptación ---- */
+  @media (max-width: 980px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero__arrow { display: none; }
+    /* La flecha que se oculta era el aire entre el título y la lista:
+       sin ella el `margin-top: auto` colapsa a cero y el H1 queda
+       pegado al primer filete. Se repone un respiro fijo. */
+    .tipos { margin-top: var(--s-6); }
+    .hero__panel { min-height: 340px; }
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 640px) {
+    .hero { padding-top: var(--s-8); }
+    .grid { grid-template-columns: 1fr; }
+    .conocer { padding: var(--s-6); }
+    .section { padding-top: var(--s-12); }
+  }
+</style>

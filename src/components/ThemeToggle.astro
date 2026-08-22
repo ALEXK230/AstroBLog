@@ -1,0 +1,70 @@
+---
+import Icon from './Icon.astro';
+
+/**
+ * El intercambio de icono lo hace CSS, no JavaScript: `[data-theme]`
+ * ya está escrito en <html> antes del primer pintado (ver el script
+ * `is:inline` de Base.astro), así que no hay salto al hidratar.
+ *
+ * Oculto por defecto y revelado solo cuando `data-js` confirma que el
+ * script de tema corrió: sin JavaScript no hay forma de alternar, y
+ * un botón muerto es peor que ausente.
+ *
+ * El claro es el único punto de partida —Base.astro ya no consulta
+ * `prefers-color-scheme`—; este botón es la única puerta al oscuro.
+ */
+---
+
+<button type="button" class="toggle" id="theme-toggle" aria-label="Cambiar a modo oscuro">
+  <span class="toggle__icon toggle__icon--sun" aria-hidden="true"><Icon name="sun" size={15} /></span>
+  <span class="toggle__icon toggle__icon--moon" aria-hidden="true"><Icon name="moon" size={15} /></span>
+</button>
+
+<script is:inline>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    var actualizarEtiqueta = function () {
+      var oscuro = document.documentElement.dataset.theme === 'dark';
+      btn.setAttribute('aria-label', oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+    };
+    actualizarEtiqueta();
+    btn.addEventListener('click', function () {
+      var siguiente = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = siguiente;
+      try {
+        localStorage.setItem('devbox-tema', siguiente);
+      } catch (e) {}
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', siguiente === 'dark' ? '#0E0F11' : '#1A1AF0');
+      actualizarEtiqueta();
+    });
+  })();
+</script>
+
+<style>
+  .toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    width: 34px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-pill);
+    background: var(--card);
+    color: var(--muted);
+    cursor: pointer;
+    transition: color var(--fast) var(--ease), border-color var(--fast) var(--ease);
+  }
+  .toggle:hover { color: var(--cobalt); border-color: var(--cobalt); }
+
+  /* `:root` es <html>, fuera del árbol que renderiza este componente:
+     el ámbito de Astro no llega ahí, así que la parte que apunta a
+     `:root` tiene que declararse `:global()` para no quedar muerta. */
+  :global(:root[data-js]) .toggle { display: inline-flex; }
+
+  .toggle__icon { display: grid; place-items: center; }
+  .toggle__icon--moon { display: none; }
+  :global(:root[data-theme='dark']) .toggle__icon--sun { display: none; }
+  :global(:root[data-theme='dark']) .toggle__icon--moon { display: grid; }
+</style>

@@ -1,0 +1,18 @@
+{
+  "name": "devbox",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^5.6.1",
+    "@fontsource-variable/archivo": "^5.1.0",
+    "@fontsource-variable/jetbrains-mono": "^5.1.0"
+  }
+}

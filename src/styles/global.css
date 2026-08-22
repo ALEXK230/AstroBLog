@@ -1,0 +1,286 @@
+@import './tokens.css';
+
+/* ============ Reset acotado ============ */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+
+html {
+  font-size: 112.5%;   /* 18px de base: cuerpo generoso para un archivo que se lee */
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  font-family: var(--font-ui);
+  font-size: var(--t-body);
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img, svg, video { display: block; max-width: 100%; }
+img { height: auto; }
+button, input, select, textarea { font: inherit; color: inherit; }
+ul, ol { list-style: none; padding: 0; }
+
+/* ============ Superficies del navegador ============
+   Lo que el navegador pinta por defecto no pertenece a
+   ningún sistema de diseño. Se tematiza desde la paleta. */
+
+::selection {
+  background: var(--cobalt);
+  color: var(--on-cobalt);
+}
+
+:root {
+  caret-color: var(--cobalt);
+  accent-color: var(--cobalt);
+  scrollbar-color: var(--hairline) transparent;
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--hairline);
+  border: 3px solid var(--paper);
+  border-radius: var(--r-pill);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 3px;
+  border-radius: var(--r-xs);
+}
+.on-dark :focus-visible,
+.on-cobalt :focus-visible {
+  outline-color: var(--on-ink);
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--hairline);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+/* ============ Tipografía ============ */
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: var(--t-display);
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  /* Identidad, nunca contenido legible. Ver DESIGN.md. */
+}
+
+h1 {
+  font-size: var(--t-h1);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: var(--t-h2);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+h3 {
+  font-size: var(--t-h3);
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* El tope de medida vive en los hijos de texto, no en el contenedor:
+   así la prosa se lee a ~68 caracteres reales mientras el código, las
+   imágenes y las tablas ocupan la columna entera. El código es el
+   artefacto que se evalúa y no tiene medida de lectura que respetar.
+
+   54ch de Archivo mide ~68 caracteres: la unidad `ch` es el ancho del
+   cero, bastante mayor que el carácter medio de esta fuente. Medido en
+   pantalla, no estimado. */
+.prose {
+  min-width: 0;
+  font-size: 1.0625rem;
+}
+.prose > p,
+.prose > ul,
+.prose > ol,
+.prose > h2,
+.prose > h3,
+.prose > blockquote {
+  max-width: 54ch;
+}
+.prose p, .prose ul, .prose ol { margin-bottom: var(--s-4); }
+.prose > * + h2 { margin-top: var(--s-12); }
+.prose > * + h3 { margin-top: var(--s-8); }
+.prose h2 + *, .prose h3 + * { margin-top: var(--s-3); }
+.prose ul { list-style: none; }
+.prose ul li, .prose ol li { position: relative; padding-left: var(--s-6); margin-bottom: var(--s-2); }
+.prose ul li::before {
+  content: '';
+  position: absolute;
+  left: 4px; top: 0.68em;
+  width: 6px; height: 6px;
+  background: var(--cobalt);
+  border-radius: var(--r-pill);
+}
+.prose ol { counter-reset: n; }
+.prose ol li { counter-increment: n; }
+.prose ol li::before {
+  content: counter(n);
+  position: absolute; left: 0; top: 0;
+  font-size: var(--t-small);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--cobalt);
+}
+.prose a { text-decoration-color: var(--cobalt); font-weight: 550; }
+.prose a:hover { color: var(--cobalt); }
+.prose strong { font-weight: 700; }
+.prose img { border-radius: var(--r-sm); border: 1px solid var(--hairline); margin: var(--s-6) 0; }
+
+/* Código */
+.prose :not(pre) > code {
+  font-family: var(--font-code);
+  font-size: 0.875em;
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-xs);
+  padding: 0.1em 0.35em;
+}
+.prose pre {
+  font-family: var(--font-code);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  padding: var(--s-4) var(--s-4);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  overflow-x: auto;
+  margin: var(--s-6) 0;
+  tab-size: 2;
+  background-color: var(--shiki-light-bg);
+}
+.prose pre code { font-family: inherit; }
+/* El fondo va en el <pre>, el color en cada span: fijarlo por span
+   repetiría el mismo fondo cientos de veces y algún span sin scope
+   asignado se quedaría con el color por defecto de Shiki en vez del
+   de este tema. */
+.prose pre span { color: var(--shiki-light); }
+:root[data-theme='dark'] .prose pre { background-color: var(--shiki-dark-bg); }
+:root[data-theme='dark'] .prose pre span { color: var(--shiki-dark); }
+
+/* Tablas
+   Markdown las emite sin estilo: relleno de celda de 1px, cabecera
+   centrada y sin filetes. Se traen al sistema y viven en su propio
+   contenedor con scroll (lo envuelve un plugin en astro.config.mjs),
+   así que una tabla ancha nunca empuja la página. */
+.prose .tabla-scroll {
+  overflow-x: auto;
+  margin: var(--s-6) 0;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--card);
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-small);
+  line-height: 1.5;
+}
+.prose th,
+.prose td {
+  padding: var(--s-3) var(--s-4);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--hairline);
+}
+.prose thead th {
+  font-size: var(--t-label);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.prose tbody tr:last-child td { border-bottom: 0; }
+.prose td:first-child { font-weight: 600; }
+.prose td code { white-space: nowrap; }
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* ============ Utilidades de layout ============ */
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.stack-6 > * + * { margin-top: var(--s-6); }
+.stack-4 > * + * { margin-top: var(--s-4); }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--s-4); top: var(--s-4);
+  z-index: 100;
+  background: var(--cobalt);
+  color: var(--on-cobalt);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-sm);
+  font-weight: 600;
+  font-size: var(--t-small);
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+
+/* ============ Módulo (la tarjeta del sistema) ============
+   Una sola profundidad. Una región agrupa; una tarjeta es hoja. */
+
+.module {
+  background: var(--card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+}
+.module--ink {
+  background: var(--invert);
+  border-color: var(--invert);
+  color: var(--on-ink);
+}
+.module--cobalt {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: var(--on-cobalt);
+}
+.module--lg { border-radius: var(--r-lg); }

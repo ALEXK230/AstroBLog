@@ -1,0 +1,343 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import EntryCard from '../../components/EntryCard.astro';
+import Icon from '../../components/Icon.astro';
+
+const todas = (await getCollection('entradas')).sort(
+  (a, b) => b.data.fecha.valueOf() - a.data.fecha.valueOf()
+);
+
+/** El plural va escrito: "Deber" + "s" produce "Debers". */
+const tipos = [
+  { valor: 'Deber', plural: 'Deberes' },
+  { valor: 'Taller', plural: 'Talleres' },
+  { valor: 'Proyecto', plural: 'Proyectos' },
+] as const;
+const conteo = (t: string) => todas.filter((e) => e.data.tipo === t).length;
+const materias = [...new Set(todas.map((e) => e.data.materia))].sort();
+---
+
+<Base
+  title="Entradas"
+  description="Índice completo de deberes, talleres y proyectos del equipo DevBox, filtrable por tipo, materia y texto."
+>
+  <div class="container">
+    <!-- Único campo cobalto de esta vista -->
+    <header class="head module module--lg module--cobalt on-cobalt">
+      <h1>Entradas</h1>
+      <p class="head__lead">
+        Todo lo que el equipo ha entregado, ordenado de lo más reciente a lo más antiguo.
+        Filtra por tipo o materia, o busca por título, autor y tecnología.
+      </p>
+      <p class="head__total tabular">
+        <span>{String(todas.length).padStart(2, '0')}</span> entradas publicadas
+      </p>
+    </header>
+
+    <!-- ============ Filtros ============ -->
+    <section class="filters" aria-labelledby="filtros-title">
+      <h2 id="filtros-title" class="visually-hidden">Filtrar entradas</h2>
+
+      <div class="filters__row">
+        <div class="chips" role="group" aria-label="Filtrar por tipo de trabajo">
+          <button type="button" class="chip" data-tipo="" aria-pressed="true">
+            Todos <span class="chip__n tabular">{todas.length}</span>
+          </button>
+          {
+            tipos.map((t) => (
+              <button type="button" class="chip" data-tipo={t.valor} aria-pressed="false">
+                {t.plural} <span class="chip__n tabular">{conteo(t.valor)}</span>
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="controls">
+          <p class="field">
+            <label class="visually-hidden" for="materia">Materia</label>
+            <select id="materia" class="select">
+              <option value="">Todas las materias</option>
+              {materias.map((m) => <option value={m}>{m}</option>)}
+            </select>
+            <span class="field__icon field__icon--end" aria-hidden="true">
+              <Icon name="chevron-down" size={16} />
+            </span>
+          </p>
+
+          <p class="field">
+            <label class="visually-hidden" for="q">Buscar entradas</label>
+            <span class="field__icon" aria-hidden="true"><Icon name="search" size={16} /></span>
+            <input
+              id="q"
+              type="search"
+              class="input"
+              placeholder="Buscar por título, autor o tecnología"
+              autocomplete="off"
+            />
+          </p>
+        </div>
+      </div>
+
+      <p class="status" role="status" aria-live="polite" data-total={todas.length}></p>
+    </section>
+
+    <!-- ============ Índice ============ -->
+    <div class="grid" id="grid">
+      {todas.map((entry) => <EntryCard entry={entry} />)}
+    </div>
+
+    <div class="empty module" id="empty" hidden>
+      <span class="empty__icon" aria-hidden="true"><Icon name="filter" size={22} /></span>
+      <h2>Ninguna entrada coincide</h2>
+      <p>Prueba con otro tipo de trabajo, otra materia, o borra el texto de búsqueda.</p>
+      <button type="button" class="btn" id="reset">Quitar los filtros</button>
+    </div>
+  </div>
+</Base>
+
+<script>
+  const grid = document.getElementById('grid');
+  const empty = document.getElementById('empty');
+  const status = document.querySelector('.status');
+  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.chip'));
+  const materia = document.getElementById('materia') as HTMLSelectElement | null;
+  const q = document.getElementById('q') as HTMLInputElement | null;
+  const reset = document.getElementById('reset');
+
+  if (grid && empty && status && materia && q) {
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('.card'));
+    const total = Number(status.dataset.total ?? cards.length);
+    let tipo = '';
+
+    const aplicar = () => {
+      const texto = q.value.trim().toLowerCase();
+      const mat = materia.value;
+      let visibles = 0;
+
+      for (const card of cards) {
+        const ok =
+          (!tipo || card.dataset.tipo === tipo) &&
+          (!mat || card.dataset.materia === mat) &&
+          (!texto || (card.dataset.buscar ?? '').includes(texto));
+        card.hidden = !ok;
+        if (ok) visibles++;
+      }
+
+      empty.hidden = visibles > 0;
+      status.textContent =
+        visibles === total
+          ? ''
+          : `${visibles} de ${total} ${visibles === 1 ? 'entrada' : 'entradas'}`;
+    };
+
+    for (const chip of chips) {
+      chip.addEventListener('click', () => {
+        tipo = chip.dataset.tipo ?? '';
+        for (const c of chips) c.setAttribute('aria-pressed', String(c === chip));
+        aplicar();
+      });
+    }
+
+    materia.addEventListener('change', aplicar);
+    q.addEventListener('input', aplicar);
+
+    reset?.addEventListener('click', () => {
+      tipo = '';
+      q.value = '';
+      materia.value = '';
+      for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.tipo === ''));
+      aplicar();
+      q.focus();
+    });
+
+    // Enlaces entrantes: ?tipo=Taller, ?materia=Base%20de%20Datos y ?q=<texto>
+    // (este último es el que usa el roster de Nosotros para saltar a la
+    // obra de una persona; la búsqueda ya indexa la autoría).
+    const params = new URLSearchParams(location.search);
+
+    const qInicial = params.get('q');
+    if (qInicial) q.value = qInicial;
+
+    const tipoInicial = params.get('tipo');
+    const chipInicial = chips.find((c) => c.dataset.tipo === tipoInicial);
+    if (chipInicial) {
+      tipo = tipoInicial ?? '';
+      for (const c of chips) c.setAttribute('aria-pressed', String(c === chipInicial));
+    }
+
+    const materiaInicial = params.get('materia');
+    if (materiaInicial && [...materia.options].some((o) => o.value === materiaInicial)) {
+      materia.value = materiaInicial;
+    }
+    aplicar();
+  }
+</script>
+
+<style>
+  .head {
+    padding: var(--s-12) var(--s-8);
+    margin-top: var(--s-8);
+    display: grid;
+    gap: var(--s-4);
+  }
+  .head h1 { max-width: 18ch; }
+  .head__lead {
+    max-width: 62ch;
+    color: var(--on-cobalt-muted);
+    line-height: 1.55;
+  }
+  .head__total {
+    font-size: var(--t-small);
+    font-weight: 600;
+    padding-top: var(--s-4);
+    border-top: 1px solid color-mix(in srgb, var(--on-cobalt) 30%, transparent);
+  }
+  .head__total span {
+    font-size: var(--t-h2);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-right: var(--s-2);
+  }
+
+  /* ---- Filtros ---- */
+  .filters { padding-top: var(--s-8); }
+  .filters__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    height: 36px;
+    padding: 0 var(--s-4);
+    border-radius: var(--r-pill);
+    border: 1px solid var(--hairline);
+    background: var(--card);
+    font-size: var(--t-small);
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color var(--fast) var(--ease), border-color var(--fast) var(--ease),
+      background var(--fast) var(--ease);
+  }
+  .chip:hover { color: var(--ink); border-color: var(--muted); }
+  .chip__n {
+    font-size: var(--t-label);
+    font-weight: 600;
+    color: var(--muted);
+    transition: color var(--fast) var(--ease);
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--cobalt);
+    border-color: var(--cobalt);
+    color: var(--on-cobalt);
+  }
+  .chip[aria-pressed='true'] .chip__n { color: var(--on-cobalt-muted); }
+
+  .controls { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+  .field { position: relative; display: flex; }
+  .field__icon {
+    position: absolute;
+    left: var(--s-3);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .field__icon--end { left: auto; right: var(--s-3); }
+
+  .input, .select {
+    height: 36px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--hairline);
+    background: var(--card);
+    font-size: var(--t-small);
+    font-weight: 500;
+    color: var(--ink);
+    transition: border-color var(--fast) var(--ease);
+  }
+  .input { padding: 0 var(--s-4) 0 36px; inline-size: 288px; }
+  .select { padding: 0 34px 0 var(--s-4); appearance: none; cursor: pointer; }
+  .input::placeholder { color: var(--muted); }
+  .input:hover, .select:hover { border-color: var(--muted); }
+  .input::-webkit-search-cancel-button { filter: grayscale(1); }
+
+  .status {
+    min-height: 1.25rem;
+    margin-top: var(--s-4);
+    font-size: var(--t-small);
+    font-weight: 600;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- Índice ---- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s-4);
+    margin-top: var(--s-2);
+  }
+
+  /* Sin esta guarda, `display: grid` gana al `display: none` del
+     atributo `hidden` y el estado vacío se queda pintado bajo los
+     resultados de forma permanente. */
+  .empty[hidden] { display: none; }
+
+  .empty {
+    margin-top: var(--s-4);
+    padding: var(--s-16) var(--s-8);
+    text-align: center;
+    display: grid;
+    justify-items: center;
+    gap: var(--s-3);
+    border-style: dashed;
+  }
+  .empty__icon {
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: var(--r-pill);
+    background: var(--paper);
+    color: var(--muted);
+    margin-bottom: var(--s-1);
+  }
+  .empty p { color: var(--muted); font-size: var(--t-small); max-width: 42ch; }
+
+  .btn {
+    margin-top: var(--s-3);
+    height: 40px;
+    padding: 0 var(--s-6);
+    border: 0;
+    border-radius: var(--r-sm);
+    background: var(--invert);
+    color: var(--on-ink);
+    font-size: var(--t-small);
+    font-weight: 650;
+    cursor: pointer;
+    transition: background var(--fast) var(--ease);
+  }
+  .btn:hover { background: var(--cobalt); }
+
+  @media (max-width: 980px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .head { padding: var(--s-8) var(--s-6); }
+  }
+
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+    .controls { width: 100%; }
+    .field, .input, .select { width: 100%; }
+    .input { inline-size: auto; }
+  }
+</style>
